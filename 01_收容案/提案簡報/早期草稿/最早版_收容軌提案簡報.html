@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>收容軌提案簡報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ece7e0; --paper:#fffdf9; --ink:#2a2420; --muted:#6f655d; --line:#e4dcd2; --tint:#faf6f0;
+  --accent:#c0392b; --accent-soft:#f8e3df;
+  --teal:#0f9a7a; --teal-soft:#d9f1ea;
+  --amber:#c27c12; --amber-soft:#fbecd2;
+  --blue:#3b6fb5; --blue-soft:#e1eaf6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+.deck{max-width:1200px;margin:0 auto;padding:24px 16px 96px;display:flex;flex-direction:column;gap:28px}
+.slide{container-type:inline-size;aspect-ratio:16/9;background:var(--paper);border-radius:10px;box-shadow:0 2px 10px rgba(40,30,20,.12);position:relative;overflow:hidden;scroll-margin-top:16px}
+.in{position:absolute;inset:0;padding:3.6cqw 5cqw 3.6cqw;display:flex;flex-direction:column;font-size:1.4cqw;line-height:1.5}
+.kicker{font-size:1.05cqw;font-weight:700;color:var(--accent);letter-spacing:.12em;margin-bottom:.4cqw}
+h1{font-size:5.2cqw;line-height:1.15;margin:0;font-weight:900}
+h2{font-size:2.6cqw;line-height:1.25;margin:0 0 1.5cqw;font-weight:900}
+h3{font-size:1.5cqw;margin:0;font-weight:700;line-height:1.35}
+p{margin:0}
+svg{display:block}
+.muted{color:var(--muted)} .small{font-size:1.1cqw} .xs{font-size:.95cqw}
+.pageno{position:absolute;right:3cqw;bottom:1.5cqw;font-size:.95cqw;color:var(--muted);letter-spacing:.05em}
+.todo{background:#fff4c2;border:1px dashed #c9a000;color:#6e5500;padding:0 .4em;border-radius:4px;font-size:.9em;white-space:nowrap}
+.mock-tag{display:inline-block;font-size:.8cqw;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:.05cqw .7cqw;background:#fff;white-space:nowrap}
+.grid{display:grid;gap:1.5cqw}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1cqw;padding:1.4cqw 1.5cqw}
+.pill{display:inline-block;padding:.15cqw .8cqw;border-radius:99px;font-size:1cqw;font-weight:700;white-space:nowrap}
+.p-red{background:var(--accent-soft);color:var(--accent)} .p-teal{background:var(--teal-soft);color:#0a6f58}
+.p-amber{background:var(--amber-soft);color:#8a5708} .p-blue{background:var(--blue-soft);color:#2a548f}
+.note{border-left:.35cqw solid var(--amber);background:var(--amber-soft);padding:.8cqw 1.3cqw;border-radius:0 .8cqw .8cqw 0;font-size:1.1cqw}
+.note.red{border-color:var(--accent);background:var(--accent-soft)} .note.teal{border-color:var(--teal);background:var(--teal-soft)}
+
+/* 圖示 */
+.ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:4.2cqw;height:4.2cqw;font-size:2.2cqw;flex:none}
+.ico.sm{width:2.8cqw;height:2.8cqw;font-size:1.5cqw}
+.ico.lg{width:6cqw;height:6cqw;font-size:3.1cqw}
+.c-red{background:var(--accent-soft);color:var(--accent)} .c-teal{background:var(--teal-soft);color:#0a6f58}
+.c-amber{background:var(--amber-soft);color:#8a5708} .c-blue{background:var(--blue-soft);color:#2a548f}
+.c-ink{background:var(--ink);color:#fff} .c-solid{background:var(--accent);color:#fff}
+.hstack{display:flex;align-items:center;gap:1cqw}
+.vstack{display:flex;flex-direction:column}
+.arr{color:var(--accent);font-weight:900;font-size:1.5cqw;flex:none}
+.num{position:absolute;left:-.5cqw;top:-.5cqw;width:1.9cqw;height:1.9cqw;border-radius:50%;background:var(--ink);color:#fff;font-size:1cqw;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* 照片示意 */
+.photo{border-radius:.7cqw;background:linear-gradient(#dde8ec 0 60%,#cfc6b6 60%);display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden;flex:none}
+.photo svg{width:66%;margin-bottom:6%}
+.dog-y{color:#d9a441;--collar:#c0392b} .dog-k{color:#3a3430} .dog-w{color:#b9a48c}
+
+/* 手機示意 */
+.phone{width:15cqw;aspect-ratio:9/17.5;border:.45cqw solid #2f2925;border-radius:2.2cqw;background:#fff;overflow:hidden;display:flex;flex-direction:column;font-size:.9cqw;line-height:1.4;flex:none;box-shadow:0 .6cqw 1.4cqw rgba(40,30,20,.14)}
+.phone .top{height:2.5cqw;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1cqw;border-bottom:1px solid var(--line);background:var(--tint);flex:none}
+.phone .body{flex:1;padding:.8cqw;display:flex;flex-direction:column;gap:.6cqw;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:.35cqw}
+.chip{border:1px solid var(--line);border-radius:99px;padding:.08cqw .6cqw;font-size:.82cqw;background:#fff;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.ai{background:var(--teal-soft);border-color:#a9dccf;color:#0a6f58}
+.chip.warn{background:var(--amber-soft);border-color:#ecd09a;color:#8a5708}
+.btn{background:var(--accent);color:#fff;border-radius:.6cqw;text-align:center;padding:.5cqw;font-weight:700;font-size:.92cqw;margin-top:auto}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.phone.big{font-size:1.08cqw}.phone.big .chip{font-size:1cqw;padding:.12cqw .75cqw}.phone.big .lbl{font-size:.95cqw}.phone.big .top{height:3cqw;font-size:1.2cqw}.phone.big .btn{font-size:1.1cqw;padding:.6cqw}.phone.big .body{padding:1cqw;gap:.7cqw}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.5cqw}
+.lbl{color:var(--muted);font-size:.8cqw}
+
+/* 瀏覽器示意 */
+.browser{border:1px solid #cfc6bb;border-radius:1cqw;overflow:hidden;background:#fff;display:flex;flex-direction:column;box-shadow:0 .6cqw 1.4cqw rgba(40,30,20,.1)}
+.browser .bar{height:2.2cqw;background:#f1ebe3;display:flex;align-items:center;gap:.5cqw;padding:0 1cqw;font-size:.85cqw;color:var(--muted);flex:none}
+.browser .bar i{width:.8cqw;height:.8cqw;border-radius:50%;background:#d6ccc0;display:inline-block}
+.kpi{background:var(--tint);border-radius:.7cqw;padding:.6cqw .9cqw}
+.kpi b{display:block;font-size:1.6cqw;line-height:1.2} .kpi span{font-size:.82cqw;color:var(--muted)}
+.map{border-radius:.8cqw;overflow:hidden;width:100%;height:auto}
+
+/* 工具列 */
+.toolbar{position:fixed;right:16px;bottom:16px;z-index:10}
+.toolbar button{font:inherit;font-size:14px;border:1px solid #cfc6bb;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.toolbar button:hover{background:#f6f1ea}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{background:#fff} .deck{padding:0;gap:0;max-width:none}
+  .slide{width:1280px;border-radius:0;box-shadow:none;break-after:page} .toolbar{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- 圖示與插圖定義 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="10.5" r="2"/><circle cx="9.5" cy="6" r="2.1"/><circle cx="14.5" cy="6" r="2.1"/><circle cx="18.5" cy="10.5" r="2"/><path d="M12 11c-3 0-5.6 3-5.6 5.6 0 1.8 1.4 2.6 3 2.6 1 0 1.7-.5 2.6-.5s1.6.5 2.6.5c1.6 0 3-.8 3-2.6C17.6 14 15 11 12 11z"/></g></symbol>
+  <symbol id="i-cage" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="1.5"/><path d="M4 11h16M9.3 6v14M14.7 6v14M8 6V4h8v2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5l9-7.5 9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M12 17.5s-3-1.8-3-4a1.6 1.6 0 013-.8 1.6 1.6 0 013 .8c0 2.2-3 4-3 4z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 3 5-6.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2.2 2.2L15 10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4h3l8 4V6l-8 4z"/><path d="M18 9.5a4 4 0 010 5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-gov" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5z"/><path d="M5.5 9v9M10 9v9M14 9v9M18.5 9v9M3 20h18"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></symbol>
+  <symbol id="i-form" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path d="M6 3h3l1.5 4.5L8.5 9a11 11 0 006.5 6.5l1.5-2L21 15v3a2 2 0 01-2 2C10.7 20 4 13.3 4 5a2 2 0 012-2z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 013 0V11l5 1.2c1 .3 1.6 1.2 1.4 2.2l-.8 4.2a2 2 0 01-2 1.6H11a2 2 0 01-1.6-.8L6 14.8c-.6-.8.3-2 1.3-1.5L9 14z"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="pinf" viewBox="0 0 24 24"><path d="M12 22s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></symbol>
+
+  <!-- 側面犬隻插圖 -->
+  <symbol id="dog" viewBox="0 0 130 92">
+    <path d="M30 44c-11-4-14-15-9-23" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <g fill="currentColor">
+      <rect x="28" y="36" width="64" height="27" rx="13.5"/>
+      <rect x="34" y="54" width="9" height="32" rx="4.5"/><rect x="48" y="56" width="9" height="30" rx="4.5"/>
+      <rect x="70" y="56" width="9" height="30" rx="4.5"/><rect x="82" y="54" width="9" height="32" rx="4.5"/>
+      <path d="M76 48L84 24l18 16z"/><circle cx="96" cy="28" r="14"/><rect x="100" y="27" width="21" height="11" rx="5.5"/>
+    </g>
+    <path d="M87 15c-7 3-9 11-6 21l9-10z" fill="rgba(0,0,0,.28)"/>
+    <circle cx="102" cy="25" r="1.9" fill="#fff"/><circle cx="119.5" cy="30.5" r="2.3" fill="rgba(0,0,0,.5)"/>
+    <path d="M82.5 37.5l11 9" stroke="var(--collar,transparent)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  </symbol>
+
+  <!-- 底圖 -->
+  <symbol id="basemap" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="240" fill="#f1eadf"/>
+    <rect x="200" y="70" width="100" height="70" rx="8" fill="#dfead6"/>
+    <path d="M-10 195C80 172 120 232 220 207S340 150 410 178" stroke="#cfe2ea" stroke-width="15" fill="none"/>
+    <g stroke="#fff" fill="none" stroke-linecap="round">
+      <path d="M-10 60H410M-10 150H410M70 -10V250M190 -10V250M310 -10V250" stroke-width="7"/>
+      <path d="M-10 228L150 105 410 38" stroke-width="10"/>
+    </g>
+  </symbol>
+  <radialGradient id="hot"><stop offset="0" stop-color="#c0392b" stop-opacity=".8"/><stop offset=".55" stop-color="#c0392b" stop-opacity=".32"/><stop offset="1" stop-color="#c0392b" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<main class="deck">
+
+<!-- 1 封面 -->
+<section class="slide" id="s1" style="background:linear-gradient(120deg,#fffdf9 50%,#f8e6e0)"><div class="in" style="flex-direction:row;align-items:center;gap:3cqw;padding-left:6cqw">
+  <div style="flex:1">
+    <div class="hstack" style="margin-bottom:2.4cqw"><span class="pill p-red">2026 AI for Pets 創新徵件計畫</span><span class="pill p-blue">收容｜Stray Animal Welfare</span></div>
+    <h1>Petter</h1>
+    <p style="font-size:2.4cqw;font-weight:700;margin-top:.6cqw">Pets Get Better<span style="color:var(--muted);font-weight:400">｜浪浪雷達</span></p>
+    <p style="font-size:1.8cqw;margin-top:1.8cqw">拍一張照片，<br>從街頭通報到收容建檔一次完成</p>
+    <p class="muted" style="margin-top:3cqw;font-size:1.15cqw">團隊名稱：<span class="todo">待補</span></p>
+  </div>
+  <svg viewBox="0 0 420 420" style="width:40cqw;flex:none" aria-hidden="true">
+    <clipPath id="cv"><rect x="20" y="40" width="380" height="340" rx="28"/></clipPath>
+    <g clip-path="url(#cv)">
+      <use href="#basemap" x="-80" y="40" width="570" height="342"/>
+      <circle cx="150" cy="150" r="95" fill="url(#hot)"/><circle cx="310" cy="270" r="75" fill="url(#hot)" opacity=".8"/><circle cx="320" cy="110" r="50" fill="url(#hot)" opacity=".6"/>
+      <g fill="none" stroke="#c0392b"><circle cx="150" cy="150" r="34" stroke-opacity=".7" stroke-width="2"/><circle cx="150" cy="150" r="62" stroke-opacity=".4" stroke-width="2"/><circle cx="150" cy="150" r="92" stroke-opacity=".2" stroke-width="2"/></g>
+    </g>
+    <rect x="20" y="40" width="380" height="340" rx="28" fill="none" stroke="#e4dcd2" stroke-width="2"/>
+    <use href="#pinf" x="132" y="112" width="36" height="36" style="color:#c0392b"/>
+    <use href="#pinf" x="296" y="238" width="30" height="30" style="color:#c0392b"/>
+    <use href="#pinf" x="308" y="84" width="26" height="26" style="color:#c0392b"/>
+    <circle cx="232" cy="318" r="74" fill="#fffdf9" stroke="#e4dcd2" stroke-width="2"/>
+    <use href="#dog" x="172" y="276" width="124" height="88" class="dog-y"/>
+    <g transform="translate(60 300)"><rect width="92" height="46" rx="10" fill="#2a2420"/><text x="46" y="20" text-anchor="middle" fill="#fff" font-size="11" font-family="inherit">AI 辨識</text><text x="46" y="36" text-anchor="middle" fill="#f3c9c2" font-size="11" font-family="inherit">黃・中型・有項圈</text></g>
+  </svg>
+</div><span class="pageno">01</span></section>
+
+<!-- 2 摘要 -->
+<section class="slide" id="s2"><div class="in">
+  <div class="kicker">提案摘要</div>
+  <h2>讓浪浪被看見、被認出來、更快有家</h2>
+  <div style="background:var(--tint);border-radius:1.4cqw;padding:1.5cqw 3cqw;margin-bottom:1.6cqw;flex:1;display:flex;flex-direction:column;justify-content:center">
+   <div style="position:relative">
+    <div style="position:absolute;left:14cqw;right:14cqw;top:4.25cqw;border-top:.3cqw dashed #cdbfae"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);position:relative;text-align:center">
+      <div class="vstack" style="align-items:center;gap:.7cqw"><span class="ico c-solid" style="width:8.5cqw;height:8.5cqw;font-size:4.4cqw"><svg class="ic"><use href="#i-pin"/></svg></span><b style="font-size:1.9cqw">街頭</b><span class="muted" style="font-size:1.25cqw">拍照通報・個體去重・熱區地圖</span></div>
+      <div class="vstack" style="align-items:center;gap:.7cqw"><span class="ico c-ink" style="width:8.5cqw;height:8.5cqw;font-size:4.4cqw"><svg class="ic"><use href="#i-cage"/></svg></span><b style="font-size:1.9cqw">收容所</b><span class="muted" style="font-size:1.25cqw">拍照建檔・健康提醒</span></div>
+      <div class="vstack" style="align-items:center;gap:.7cqw"><span class="ico" style="width:8.5cqw;height:8.5cqw;font-size:4.4cqw;background:var(--teal);color:#fff"><svg class="ic"><use href="#i-home"/></svg></span><b style="font-size:1.9cqw">家</b><span class="muted" style="font-size:1.25cqw">走失返家・送養曝光</span></div>
+    </div>
+    <svg class="ic" style="position:absolute;left:31%;top:3.1cqw;font-size:2.3cqw;color:#b9a48c"><use href="#i-paw"/></svg>
+    <svg class="ic" style="position:absolute;left:36%;top:3.1cqw;font-size:2.3cqw;color:#b9a48c;opacity:.55"><use href="#i-paw"/></svg>
+    <svg class="ic" style="position:absolute;left:61%;top:3.1cqw;font-size:2.3cqw;color:#b9a48c"><use href="#i-paw"/></svg>
+    <svg class="ic" style="position:absolute;left:66%;top:3.1cqw;font-size:2.3cqw;color:#b9a48c;opacity:.55"><use href="#i-paw"/></svg>
+   </div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card"><div class="hstack"><span class="ico sm c-red"><svg class="ic"><use href="#i-search"/></svg></span><h3>問題</h3></div><p class="small" style="margin-top:.8cqw">遊蕩動物在哪、有幾隻說不清；走失動物佔用籠位；建檔靠人工。</p></div>
+    <div class="card"><div class="hstack"><span class="ico sm c-blue"><svg class="ic"><use href="#i-cam"/></svg></span><h3>解法</h3></div><p class="small" style="margin-top:.8cqw">民眾通報與收容所建檔共用同一套 AI，紀錄串成一條線。</p></div>
+    <div class="card"><div class="hstack"><span class="ico sm c-teal"><svg class="ic"><use href="#i-spark"/></svg></span><h3>AI 角色</h3></div><p class="small" style="margin-top:.8cqw">辨識特徵並預填欄位；比對同一隻與走失動物；預測入所量。</p></div>
+    <div class="card"><div class="hstack"><span class="ico sm c-amber"><svg class="ic"><use href="#i-chart"/></svg></span><h3>預期成效</h3></div><p class="small" style="margin-top:.8cqw">入所數下降、走失尋回率提高、建檔時間與在所天數縮短。</p></div>
+  </div>
+</div><span class="pageno">02</span></section>
+
+<!-- 3 問題：街頭端 -->
+<section class="slide" id="s3"><div class="in">
+  <div class="kicker">問題定義｜街頭端</div>
+  <h2>五個人通報，其實是同一隻狗</h2>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr;flex:1;gap:2.6cqw;min-height:0">
+    <div class="vstack" style="gap:1cqw">
+      <svg class="map" viewBox="0 0 400 240" role="img" aria-label="五筆通報指向同一隻狗的示意圖">
+        <use href="#basemap" width="400" height="240"/>
+        <g stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 4" fill="none"><path d="M62 52L200 124M338 48L200 124M346 196L200 124M66 200L200 124M196 22L200 124"/></g>
+        <circle cx="200" cy="124" r="50" fill="#fffdf9" fill-opacity=".92" stroke="#c0392b" stroke-width="2"/>
+        <use href="#dog" x="158" y="94" width="86" height="61" class="dog-y"/>
+        <g style="color:#c0392b"><use href="#pinf" x="49" y="28" width="26" height="26"/><use href="#pinf" x="325" y="24" width="26" height="26"/><use href="#pinf" x="333" y="172" width="26" height="26"/><use href="#pinf" x="53" y="176" width="26" height="26"/><use href="#pinf" x="183" y="0" width="26" height="26"/></g>
+        <g font-size="10" font-family="inherit" fill="#2a2420"><text x="80" y="42">通報 1</text><text x="282" y="38">通報 2</text><text x="290" y="212">通報 3</text><text x="84" y="216">通報 4</text><text x="214" y="16">通報 5</text></g>
+      </svg>
+      <div style="text-align:center;font-weight:900;font-size:2.2cqw">5 筆通報 <span style="color:var(--accent)">＝</span> 1 隻狗</div>
+    </div>
+    <div class="vstack" style="gap:1.2cqw;justify-content:center">
+      <div class="hstack" style="align-items:flex-start"><span class="ico c-red"><svg class="ic"><use href="#i-map"/></svg></span><div><h3>不知道在哪</h3><p class="small muted">通報散在電話、表單、社群，多數沒有座標</p>
+        <div class="hstack" style="gap:.5cqw;margin-top:.4cqw;font-size:1.5cqw;color:var(--muted)"><svg class="ic"><use href="#i-call"/></svg><svg class="ic"><use href="#i-form"/></svg><svg class="ic"><use href="#i-chat"/></svg><span class="small">→ ？</span></div></div></div>
+      <div class="hstack" style="align-items:flex-start"><span class="ico c-red"><svg class="ic"><use href="#i-paw"/></svg></span><div><h3>不知道幾隻</h3><p class="small muted">沒有去重，數字只反映哪裡通報的人多</p></div></div>
+      <div class="hstack" style="align-items:flex-start"><span class="ico c-red"><svg class="ic"><use href="#i-mega"/></svg></span><div><h3>通報後沒有下文</h3><p class="small muted">民眾不知道有沒有用，下次就不通報了</p></div></div>
+      <div class="note">全國遊蕩犬約 <b>141,584 隻</b>（2024 年，農業部調查推估，公視報導轉述）</div>
+    </div>
+  </div>
+</div><span class="pageno">03</span></section>
+
+<!-- 4 問題：收容所端與目標對象 -->
+<section class="slide" id="s4"><div class="in">
+  <div class="kicker">問題定義｜收容所端與目標對象</div>
+  <h2>籠位被佔用，人力被輸入工作吃掉</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card vstack" style="gap:.8cqw">
+      <div class="row"><h3>走失動物佔用籠位</h3><span class="mock-tag">示意，非實際比例</span></div>
+      <p class="xs"><b>雲林縣犬收容量已達 135%</b>，另有 3 縣超過 100%<span class="muted">（農業部統計，2025 年 12 月）</span></p>
+      <div id="cages" style="display:grid;grid-template-columns:repeat(8,1fr);gap:.35cqw"></div>
+      <div class="hstack xs muted" style="gap:1.2cqw"><span class="hstack" style="gap:.4cqw"><i style="width:1cqw;height:1cqw;border-radius:.2cqw;background:#d8cec2;display:inline-block"></i>在所動物</span><span class="hstack" style="gap:.4cqw"><i style="width:1cqw;height:1cqw;border-radius:.2cqw;background:var(--amber);display:inline-block"></i>其實有飼主</span><span class="hstack" style="gap:.4cqw"><i style="width:1cqw;height:1cqw;border-radius:.2cqw;border:1px dashed #b9ada0;display:inline-block"></i>空位</span></div>
+    </div>
+    <div class="card vstack" style="gap:.8cqw">
+      <div class="row"><h3>建檔全靠人工輸入</h3><span class="hstack" style="gap:.3cqw;color:var(--accent);font-size:1.6cqw"><svg class="ic"><use href="#i-clock"/></svg></span></div>
+      <div style="border:1px solid var(--line);border-radius:.6cqw;padding:.8cqw;display:grid;grid-template-columns:auto 1fr;gap:.45cqw .7cqw;align-items:center;background:var(--tint)" class="xs muted">
+        <span>種類</span><i style="height:1.2cqw;border:1px solid #cfc6bb;border-radius:.3cqw;background:#fff"></i>
+        <span>毛色</span><i style="height:1.2cqw;border:1px solid #cfc6bb;border-radius:.3cqw;background:#fff"></i>
+        <span>體型</span><i style="height:1.2cqw;border:1px solid #cfc6bb;border-radius:.3cqw;background:#fff"></i>
+        <span>年齡</span><i style="height:1.2cqw;border:1px solid #cfc6bb;border-radius:.3cqw;background:#fff"></i>
+        <span>尋獲地</span><i style="height:1.2cqw;border:1px solid #cfc6bb;border-radius:.3cqw;background:#fff"></i>
+        <span>介紹文</span><i style="height:2.4cqw;border:1px solid #cfc6bb;border-radius:.3cqw;background:#fff"></i>
+      </div>
+      <p class="xs muted">每隻所需時間：<span class="todo">待實地計時</span></p>
+    </div>
+    <div class="card vstack" style="gap:.8cqw">
+      <div class="row"><h3>久留動物沒人有空介紹</h3><span class="mock-tag">示意</span></div>
+      <div style="border:1px solid var(--line);border-radius:.8cqw;padding:.8cqw;display:flex;gap:.9cqw;background:var(--tint)">
+        <div class="photo" style="width:8cqw;height:7.4cqw"><svg viewBox="0 0 130 92" class="dog-k"><use href="#dog"/></svg><span class="pill p-red" style="position:absolute;left:.3cqw;top:.3cqw;font-size:.72cqw">在所 120 天</span></div>
+        <div class="vstack" style="flex:1;gap:.5cqw;justify-content:center"><i style="height:.9cqw;border-radius:99px;background:#d8cec2;width:70%"></i><i style="height:.7cqw;border-radius:99px;border:1px dashed #b9ada0"></i><i style="height:.7cqw;border-radius:99px;border:1px dashed #b9ada0"></i><span class="xs muted">尚無介紹</span></div>
+      </div>
+      <p class="xs muted">平均在所天數：<span class="todo">待補數據</span></p>
+    </div>
+  </div>
+  <div style="margin-top:1.6cqw;background:var(--tint);border-radius:1.2cqw;padding:1.2cqw 1.6cqw;display:grid;grid-template-columns:auto repeat(4,1fr);gap:1.6cqw;align-items:center;flex:1">
+    <b style="writing-mode:vertical-rl;letter-spacing:.3em;color:var(--muted);font-size:1.1cqw">目標對象</b>
+    <div class="hstack"><span class="ico c-red"><svg class="ic"><use href="#i-user"/></svg></span><div><b>通報民眾</b><p class="xs muted">拍照就能通報，並收到結果</p></div></div>
+    <div class="hstack"><span class="ico c-blue"><svg class="ic"><use href="#i-cage"/></svg></span><div><b>收容所承辦人</b><p class="xs muted">拍照、點選即完成建檔</p></div></div>
+    <div class="hstack"><span class="ico c-teal"><svg class="ic"><use href="#i-gov"/></svg></span><div><b>動保機關</b><p class="xs muted">用去重後的熱區分配資源</p></div></div>
+    <div class="hstack"><span class="ico c-amber"><svg class="ic"><use href="#i-users"/></svg></span><div><b>志工與飼主</b><p class="xs muted">協助追蹤；登錄走失協尋</p></div></div>
+  </div>
+</div><span class="pageno">04</span></section>
+
+<!-- 5 解決方案總覽 -->
+<section class="slide" id="s5"><div class="in">
+  <div class="kicker">解決方案總覽</div>
+  <h2>同一套 AI，串起街頭與收容所</h2>
+  <div style="background:var(--accent-soft);border-radius:1.4cqw;padding:1.3cqw 1.6cqw 1.5cqw">
+    <div class="hstack" style="gap:.5cqw;color:var(--accent);font-weight:700;font-size:1.1cqw;margin-bottom:1cqw"><svg class="ic"><use href="#i-pin"/></svg>街頭端</div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:.6cqw;text-align:center">
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:#fff;color:var(--accent);position:relative"><svg class="ic"><use href="#i-cam"/></svg><span class="num">1</span></span><b>拍照通報</b><span class="xs muted">照片＋定位＋時間</span></div><span class="arr">→</span>
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:#fff;color:var(--accent);position:relative"><svg class="ic"><use href="#i-spark"/></svg><span class="num">2</span></span><b>AI 辨識特徵</b><span class="xs muted">毛色、體型、剪耳、項圈</span></div><span class="arr">→</span>
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:#fff;color:var(--accent);position:relative"><svg class="ic"><use href="#i-paw"/></svg><span class="num">3</span></span><b>個體比對去重</b><span class="xs muted">是不是同一隻</span></div><span class="arr">→</span>
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:#fff;color:var(--accent);position:relative"><svg class="ic"><use href="#i-map"/></svg><span class="num">4</span></span><b>更新熱區地圖</b><span class="xs muted">以個體數計算</span></div><span class="arr">→</span>
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:#fff;color:var(--accent);position:relative"><svg class="ic"><use href="#i-search"/></svg><span class="num">5</span></span><b>走失協尋比對</b><span class="xs muted">與飼主登錄照片比對</span></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5cqw;margin:1cqw 0;align-items:center">
+    <div class="hstack" style="justify-content:flex-end;gap:.8cqw"><span class="small muted">未命中，捕捉入所</span><svg class="ic" style="font-size:2cqw;color:var(--blue)"><use href="#i-down"/></svg></div>
+    <div class="hstack" style="background:var(--teal-soft);border-radius:99px;padding:.5cqw 1.4cqw .5cqw .6cqw;justify-self:end;gap:.8cqw"><span class="ico sm" style="background:var(--teal);color:#fff"><svg class="ic"><use href="#i-home"/></svg></span><span><b>命中：通知飼主</b>，入所前就回家</span></div>
+  </div>
+  <div style="background:var(--blue-soft);border-radius:1.4cqw;padding:1.3cqw 1.6cqw 1.5cqw;flex:1">
+    <div class="hstack" style="gap:.5cqw;color:#2a548f;font-weight:700;font-size:1.1cqw;margin-bottom:1cqw"><svg class="ic"><use href="#i-cage"/></svg>收容所端</div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:.6cqw;text-align:center">
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:#fff;color:#2a548f;position:relative"><svg class="ic"><use href="#i-phone"/></svg><span class="num">6</span></span><b>拍照建檔</b><span class="xs muted">AI 預填，點選確認</span></div><span class="arr" style="color:var(--blue)">→</span>
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:#fff;color:#2a548f;position:relative"><svg class="ic"><use href="#i-plus"/></svg><span class="num">7</span></span><b>健康提醒</b><span class="xs muted">疫苗、結紮排程</span></div><span class="arr" style="color:var(--blue)">→</span>
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:#fff;color:#2a548f;position:relative"><svg class="ic"><use href="#i-share"/></svg><span class="num">8</span></span><b>送養曝光</b><span class="xs muted">文案自動產生，久留加權</span></div><span class="arr" style="color:var(--blue)">→</span>
+      <div class="vstack" style="align-items:center;gap:.4cqw"><span class="ico lg" style="background:var(--teal);color:#fff"><svg class="ic"><use href="#i-heart"/></svg></span><b>被認養</b><span class="xs muted">更快離開收容所</span></div>
+    </div>
+  </div>
+</div><span class="pageno">05</span></section>
+
+<!-- 6 主題對應 -->
+<section class="slide" id="s6"><div class="in">
+  <div class="kicker">主題對應｜Stray Animal Welfare</div>
+  <h2>對應收容主題的五個切入點</h2>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:1.1cqw;flex:1">
+    <div class="card vstack" style="gap:.8cqw;border-top:.45cqw solid var(--accent)">
+      <span class="ico c-red"><svg class="ic"><use href="#i-map"/></svg></span><h3>流浪動物管理</h3>
+      <div class="hstack" style="gap:.35cqw"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><span class="xs" style="margin-left:.3cqw"><b>主打</b></span></div>
+      <div class="feat"><span>拍照通報</span><span>個體去重</span><span>熱區地圖</span><span>放回登記</span><span>走失比對</span></div>
+      <p class="xs muted" style="margin-top:auto"><svg class="ic" style="display:inline;vertical-align:-.15em;color:var(--teal)"><use href="#i-spark"/></svg> 影像辨識特徵與剪耳；向量比對找同一隻</p>
+    </div>
+    <div class="card vstack" style="gap:.8cqw;border-top:.45cqw solid var(--accent)">
+      <span class="ico c-red"><svg class="ic"><use href="#i-heart"/></svg></span><h3>送養速率提升</h3>
+      <div class="hstack" style="gap:.35cqw"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><span class="xs" style="margin-left:.3cqw"><b>主打</b></span></div>
+      <div class="feat"><span>拍照建檔</span><span>自動送養文案</span><span>久留加權曝光</span><span>社群分享卡</span></div>
+      <p class="xs muted" style="margin-top:auto"><svg class="ic" style="display:inline;vertical-align:-.15em;color:var(--teal)"><use href="#i-spark"/></svg> 從照片預填欄位；產生文案與標籤</p>
+    </div>
+    <div class="card vstack" style="gap:.8cqw;border-top:.45cqw solid #d8cec2">
+      <span class="ico c-amber"><svg class="ic"><use href="#i-box"/></svg></span><h3>照護資源分配</h3>
+      <div class="hstack" style="gap:.35cqw"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><span class="xs" style="margin-left:.3cqw"><b>支撐</b></span></div>
+      <div class="feat"><span>飼料與照護需求估算</span><span>絕育與捕捉資源配置</span></div>
+      <p class="xs muted" style="margin-top:auto"><svg class="ic" style="display:inline;vertical-align:-.15em;color:var(--teal)"><use href="#i-spark"/></svg> 入所量預測；需求估算為規則計算</p>
+    </div>
+    <div class="card vstack" style="gap:.8cqw;border-top:.45cqw solid #d8cec2">
+      <span class="ico c-amber"><svg class="ic"><use href="#i-plus"/></svg></span><h3>健康追蹤</h3>
+      <div class="hstack" style="gap:.35cqw"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><span class="xs" style="margin-left:.3cqw"><b>支撐</b></span></div>
+      <div class="feat"><span>疫苗與結紮提醒</span><span>定期補拍比對</span></div>
+      <p class="xs muted" style="margin-top:auto"><svg class="ic" style="display:inline;vertical-align:-.15em;color:var(--teal)"><use href="#i-spark"/></svg> 前後照片比對，提示建議獸醫檢查</p>
+    </div>
+    <div class="card vstack" style="gap:.8cqw;border-top:.45cqw solid #d8cec2">
+      <span class="ico c-blue"><svg class="ic"><use href="#i-cage"/></svg></span><h3>收容環境改善</h3>
+      <div class="hstack" style="gap:.35cqw"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><span class="xs" style="margin-left:.3cqw"><b>間接</b></span></div>
+      <div class="feat"><span>收容壓力儀表板</span></div>
+      <p class="xs muted" style="margin-top:auto"><svg class="ic" style="display:inline;vertical-align:-.15em;color:var(--teal)"><use href="#i-spark"/></svg> 入所量預測；走失返家與加速送養降低收容密度</p>
+    </div>
+  </div>
+  <style>.dot{width:1cqw;height:1cqw;border-radius:50%;border:.15cqw solid var(--ink);display:inline-block}.dot.on{background:var(--ink)}
+  .feat{display:flex;flex-direction:column;gap:.55cqw;font-size:1.2cqw;padding-top:.8cqw;border-top:1px solid var(--line)}.feat span{display:flex;gap:.6cqw;align-items:center}.feat span::before{content:"";width:.55cqw;height:.55cqw;border-radius:50%;background:var(--accent);flex:none}
+  #s6 .card>p{background:var(--teal-soft);border-radius:.7cqw;padding:.6cqw .8cqw;color:var(--ink)}</style>
+</div><span class="pageno">06</span></section>
+
+<!-- 7 使用情境 -->
+<section class="slide" id="s7"><div class="in">
+  <div class="kicker">使用情境</div>
+  <h2>三種使用者，各自只需要做一件事</h2>
+  <style>
+    .story{display:flex;flex-direction:column;gap:1cqw}
+    .story .hd{display:flex;align-items:center;gap:1cqw;padding-bottom:1cqw;border-bottom:1px solid var(--line)}
+    .story .st{display:grid;grid-template-columns:auto 1fr;gap:.9cqw;align-items:center;position:relative}
+    .story .st+.st::before{content:"";position:absolute;left:1.4cqw;top:-1cqw;height:1cqw;border-left:.2cqw dashed #cdbfae}
+  </style>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);flex:1">
+    <div class="card story">
+      <div class="hd"><span class="ico c-red"><svg class="ic"><use href="#i-user"/></svg></span><div><span class="pill p-red">通報民眾</span><h3 style="margin-top:.3cqw">路邊一隻戴項圈的黃狗</h3></div></div>
+      <div class="st"><span class="ico sm c-red"><svg class="ic"><use href="#i-cam"/></svg></span><span class="small">打開網頁，拍一張照片送出</span></div>
+      <div class="st"><span class="ico sm c-red"><svg class="ic"><use href="#i-search"/></svg></span><span class="small">AI 標出「有項圈」，找到附近相似的走失協尋</span></div>
+      <div class="st"><span class="ico sm" style="background:var(--teal);color:#fff"><svg class="ic"><use href="#i-home"/></svg></span><span class="small">飼主收到通知；民眾收到「已尋回」</span></div>
+      <div style="margin-top:auto;background:var(--tint);border-radius:.9cqw;padding:.9cqw;display:flex;gap:.9cqw;align-items:center"><div class="photo" style="width:7cqw;height:5.6cqw"><svg viewBox="0 0 130 92" class="dog-y"><use href="#dog"/></svg></div><div><span class="pill p-teal">已尋回</span><p class="xs muted" style="margin-top:.3cqw">你通報的黃狗已由飼主接回，謝謝你</p></div></div>
+    </div>
+    <div class="card story">
+      <div class="hd"><span class="ico c-blue"><svg class="ic"><use href="#i-cage"/></svg></span><div><span class="pill p-blue">收容所承辦人</span><h3 style="margin-top:.3cqw">捕捉隊一次送來六隻犬</h3></div></div>
+      <div class="st"><span class="ico sm c-blue"><svg class="ic"><use href="#i-cam"/></svg></span><span class="small">每隻拍一張，AI 預填外觀欄位</span></div>
+      <div class="st"><span class="ico sm c-blue"><svg class="ic"><use href="#i-tap"/></svg></span><span class="small">點選性別、結紮、疫苗、晶片、健康</span></div>
+      <div class="st"><span class="ico sm" style="background:var(--teal);color:#fff"><svg class="ic"><use href="#i-share"/></svg></span><span class="small">送養卡與介紹文自動產生，直接上架</span></div>
+      <div style="margin-top:auto;background:var(--tint);border-radius:.9cqw;padding:.9cqw;display:flex;gap:.9cqw;align-items:center"><div class="photo" style="width:7cqw;height:5.6cqw"><svg viewBox="0 0 130 92" class="dog-k"><use href="#dog"/></svg></div><div><b class="small">阿墨｜成犬・公・中型</b><div class="chips" style="margin-top:.3cqw"><span class="chip ai">AI 產生文案</span><span class="chip on">已上架</span></div></div></div>
+    </div>
+    <div class="card story">
+      <div class="hd"><span class="ico c-teal"><svg class="ic"><use href="#i-gov"/></svg></span><div><span class="pill p-teal">動保機關</span><h3 style="margin-top:.3cqw">每月資源分配會議前</h3></div></div>
+      <div class="st"><span class="ico sm c-teal"><svg class="ic"><use href="#i-chart"/></svg></span><span class="small">儀表板顯示某行政區熱度連續上升</span></div>
+      <div class="st"><span class="ico sm c-teal"><svg class="ic"><use href="#i-map"/></svg></span><span class="small">熱區內未剪耳比例高，排入絕育巡迴</span></div>
+      <div class="st"><span class="ico sm" style="background:var(--teal);color:#fff"><svg class="ic"><use href="#i-box"/></svg></span><span class="small">依入所預測估算下月照護物資</span></div>
+      <div style="margin-top:auto;background:var(--tint);border-radius:.9cqw;padding:.9cqw;display:flex;gap:.9cqw;align-items:center"><svg class="map" viewBox="0 20 400 200" style="width:9.3cqw;flex:none"><use href="#basemap" width="400" height="240"/><circle cx="130" cy="100" r="90" fill="url(#hot)"/><circle cx="310" cy="170" r="60" fill="url(#hot)" opacity=".7"/></svg><div><span class="pill p-red">熱度上升</span><p class="xs muted" style="margin-top:.3cqw">連續 3 週上升，未剪耳比例高</p></div></div>
+    </div>
+  </div>
+</div><span class="pageno">07</span></section>
+
+<!-- 8 AI 方法一 -->
+<section class="slide" id="s8"><div class="in">
+  <div class="kicker">AI 應用方法 ①｜辨識與個體比對</div>
+  <h2>從一張照片，知道「牠是誰、是不是同一隻」</h2>
+  <div class="grid" style="grid-template-columns:1.1fr auto 1fr auto .95fr;align-items:stretch;gap:.9cqw;flex:1;min-height:0">
+    <div class="card vstack" style="gap:.6cqw">
+      <div class="hstack"><span class="ico sm c-teal"><svg class="ic"><use href="#i-spark"/></svg></span><h3>辨識特徵</h3></div>
+      <svg viewBox="0 0 320 230" style="width:100%" role="img" aria-label="AI 在照片上標出各項特徵的示意圖">
+        <rect x="70" y="40" width="180" height="150" rx="12" fill="#dde8ec"/><rect x="70" y="140" width="180" height="50" rx="0" fill="#cfc6b6"/><rect x="70" y="178" width="180" height="12" rx="6" fill="#cfc6b6"/>
+        <use href="#dog" x="92" y="72" width="140" height="99" class="dog-y"/>
+        <g stroke="#0f9a7a" stroke-width="1.4" fill="none"><path d="M186 92L224 22"/><path d="M190 121L268 122"/><path d="M150 128L60 212"/><path d="M120 108L46 60"/><path d="M196 134L262 212"/></g>
+        <g fill="#0f9a7a"><circle cx="186" cy="92" r="3.5"/><circle cx="190" cy="121" r="3.5"/><circle cx="150" cy="128" r="3.5"/><circle cx="120" cy="108" r="3.5"/><circle cx="196" cy="134" r="3.5"/></g>
+        <g font-size="12" font-family="inherit" fill="#2a2420">
+          <g><rect x="196" y="4" width="112" height="22" rx="11" fill="#fbecd2" stroke="#ecd09a"/><text x="252" y="19" text-anchor="middle">剪耳：不確定</text></g>
+          <g><rect x="246" y="111" width="72" height="22" rx="11" fill="#d9f1ea" stroke="#a9dccf"/><text x="282" y="126" text-anchor="middle">項圈：有</text></g>
+          <g><rect x="2" y="204" width="84" height="22" rx="11" fill="#d9f1ea" stroke="#a9dccf"/><text x="44" y="219" text-anchor="middle">體型：中型</text></g>
+          <g><rect x="2" y="44" width="72" height="22" rx="11" fill="#d9f1ea" stroke="#a9dccf"/><text x="38" y="59" text-anchor="middle">毛色：黃</text></g>
+          <g><rect x="212" y="204" width="106" height="22" rx="11" fill="#d9f1ea" stroke="#a9dccf"/><text x="265" y="219" text-anchor="middle">外傷：無明顯</text></g>
+        </g>
+      </svg>
+      <p class="xs muted">視覺語言模型輸出結構化欄位；沒把握的標成橘色</p>
+    </div>
+    <span class="arr" style="align-self:center">→</span>
+    <div class="card vstack" style="gap:.6cqw">
+      <div class="hstack"><span class="ico sm c-teal"><svg class="ic"><use href="#i-db"/></svg></span><h3>轉成向量找相似</h3></div>
+      <svg viewBox="0 0 300 215" style="width:100%" role="img" aria-label="向量空間中找出最相近個體的示意圖">
+        <rect width="300" height="215" rx="12" fill="#faf6f0"/>
+        <g fill="#cdbfae"><circle cx="40" cy="50" r="5"/><circle cx="70" cy="160" r="5"/><circle cx="58" cy="100" r="5"/><circle cx="110" cy="40" r="5"/><circle cx="250" cy="170" r="5"/><circle cx="262" cy="60" r="5"/><circle cx="230" cy="30" r="5"/><circle cx="120" cy="185" r="5"/><circle cx="270" cy="120" r="5"/><circle cx="95" cy="130" r="5"/></g>
+        <circle cx="170" cy="105" r="58" fill="#0f9a7a" fill-opacity=".08" stroke="#0f9a7a" stroke-dasharray="4 4"/>
+        <g stroke="#0f9a7a" stroke-width="1.6"><path d="M170 105L198 82"/><path d="M170 105L140 138"/></g>
+        <circle cx="198" cy="82" r="7" fill="#0f9a7a" stroke="#faf6f0" stroke-width="2"/><circle cx="140" cy="138" r="7" fill="#0f9a7a" fill-opacity=".6" stroke="#faf6f0" stroke-width="2"/>
+        <circle cx="170" cy="105" r="8" fill="#c0392b" stroke="#faf6f0" stroke-width="2"/><circle cx="170" cy="105" r="13" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+        <g font-size="11.5" font-family="inherit" fill="#2a2420"><text x="208" y="78">0.91</text><text x="104" y="152">0.78</text><text x="150" y="88" text-anchor="end" font-weight="700">新通報</text><text x="12" y="204" fill="#6f655d">每個點是一筆通報照片</text></g>
+      </svg>
+      <p class="xs muted">影像嵌入模型＋餘弦相似度，再用距離與時間縮小範圍</p>
+    </div>
+    <span class="arr" style="align-self:center">→</span>
+    <div class="card vstack" style="gap:.7cqw">
+      <div class="row"><div class="hstack"><span class="ico sm c-amber"><svg class="ic"><use href="#i-user"/></svg></span><h3>人工確認</h3></div><span class="mock-tag">介面示意</span></div>
+      <div class="hstack" style="border:1px solid var(--line);border-radius:.8cqw;padding:.6cqw;gap:.7cqw">
+        <div class="photo" style="width:4.6cqw;height:4.2cqw"><svg viewBox="0 0 130 92" class="dog-y"><use href="#dog"/></svg></div>
+        <div style="flex:1"><div class="row"><b class="small">候選 1</b><b class="small">0.91</b></div><div style="height:.6cqw;border-radius:99px;background:var(--line);margin:.25cqw 0"><i style="display:block;height:100%;width:91%;border-radius:99px;background:var(--teal)"></i></div><span class="xs muted">350 m・2 天前</span></div>
+      </div>
+      <div class="hstack" style="border:1px solid var(--line);border-radius:.8cqw;padding:.6cqw;gap:.7cqw">
+        <div class="photo" style="width:4.6cqw;height:4.2cqw"><svg viewBox="0 0 130 92" class="dog-w"><use href="#dog"/></svg></div>
+        <div style="flex:1"><div class="row"><b class="small">候選 2</b><b class="small">0.78</b></div><div style="height:.6cqw;border-radius:99px;background:var(--line);margin:.25cqw 0"><i style="display:block;height:100%;width:78%;border-radius:99px;background:var(--teal);opacity:.6"></i></div><span class="xs muted">1.2 km・5 天前</span></div>
+      </div>
+      <div class="row" style="margin-top:auto;gap:.6cqw"><div class="btn" style="flex:1;margin:0">是同一隻</div><div class="btn ghost" style="flex:1;margin:0">都不是</div></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:1.1cqw"><b>限制：</b>台灣米克斯外觀相近，黑狗尤其難分辨。定位為「候選排序＋人工確認」，不宣稱自動認定。</div>
+</div><span class="pageno">08</span></section>
+
+<!-- 9 AI 方法二 -->
+<section class="slide" id="s9"><div class="in">
+  <div class="kicker">AI 應用方法 ②｜熱區與資源估算</div>
+  <h2>給機關一張去重後的地圖，而不是一疊通報單</h2>
+  <div class="grid" style="grid-template-columns:1.5fr 1fr;flex:1;min-height:0;gap:2cqw">
+    <div class="browser">
+      <div class="bar"><i></i><i></i><i></i><span style="margin-left:1cqw">動保機關儀表板</span><span class="mock-tag" style="margin-left:auto">介面示意・數據為示意</span></div>
+      <div style="padding:1.1cqw;display:flex;flex-direction:column;gap:.8cqw;flex:1">
+        <div>
+          <div class="row" style="margin-bottom:.5cqw"><b class="small">遊蕩動物熱區（去重後）</b><span class="xs muted">近 30 天</span></div>
+          <svg class="map" viewBox="0 22 400 186" role="img" aria-label="熱區地圖示意">
+            <use href="#basemap" width="400" height="240"/>
+            <circle cx="110" cy="85" r="78" fill="url(#hot)"/><circle cx="295" cy="165" r="66" fill="url(#hot)" opacity=".85"/><circle cx="335" cy="55" r="42" fill="url(#hot)" opacity=".55"/><circle cx="160" cy="195" r="36" fill="url(#hot)" opacity=".45"/>
+            <g transform="translate(86 60)"><rect width="74" height="34" rx="6" fill="#2a2420"/><text x="37" y="14" text-anchor="middle" fill="#fff" font-size="9.5" font-family="inherit">估計 23 隻</text><text x="37" y="27" text-anchor="middle" fill="#f3c9c2" font-size="9.5" font-family="inherit">未剪耳 78%</text></g>
+          </svg>
+          <div class="hstack xs muted" style="margin-top:.5cqw;gap:.6cqw">少<span style="display:inline-block;width:8cqw;height:.7cqw;border-radius:99px;background:linear-gradient(90deg,#f6e4de,#c0392b)"></span>多</div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:.6cqw">
+          <div class="kpi"><b>86%</b><span>收容佔用率</span></div>
+          <div class="kpi"><b>47 天</b><span>平均在所天數</span></div>
+          <div class="kpi"><div class="row"><b>＋12%</b><svg viewBox="0 0 60 22" style="width:3.6cqw"><polyline points="1,17 10,15 19,16 28,12 37,13 46,8" fill="none" stroke="#6f655d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="46,8 58,4" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/><circle cx="58" cy="4" r="2.5" fill="#c0392b"/></svg></div><span>下月入所預測</span></div>
+          <div class="kpi"><b>1,240 kg</b><span>下月飼料需求估算</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="vstack" style="gap:1.1cqw">
+      <div class="card" style="padding:1.1cqw 1.2cqw">
+        <h3 style="margin-bottom:.7cqw">同一份資料，兩種精度</h3>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:1cqw">
+          <div><svg class="map" viewBox="0 0 400 240" role="img" aria-label="公開版：行政區等級">
+            <rect width="400" height="240" fill="#f1eadf"/>
+            <g stroke="#fff" stroke-width="5"><path d="M0 0H190L170 130H0z" fill="#c0392b" fill-opacity=".7"/><path d="M190 0H400V110L170 130z" fill="#c0392b" fill-opacity=".3"/><path d="M0 130H170L210 240H0z" fill="#c0392b" fill-opacity=".18"/><path d="M170 130L400 110V240H210z" fill="#c0392b" fill-opacity=".5"/></g>
+          </svg><p class="xs" style="margin-top:.4cqw"><b>公開版</b>　<span class="muted">只到行政區</span></p></div>
+          <div><svg class="map" viewBox="0 0 400 240" role="img" aria-label="機關版：精確點位">
+            <use href="#basemap" width="400" height="240"/>
+            <g fill="#c0392b" stroke="#fff" stroke-width="2.5"><circle cx="90" cy="70" r="9"/><circle cx="120" cy="95" r="9"/><circle cx="105" cy="120" r="9"/><circle cx="140" cy="60" r="9"/><circle cx="290" cy="170" r="9"/><circle cx="320" cy="150" r="9"/><circle cx="335" cy="55" r="9"/><circle cx="165" cy="198" r="9"/></g>
+          </svg><p class="xs" style="margin-top:.4cqw"><b>機關版</b>　<span class="muted">精確點位</span></p></div>
+        </div>
+        <p class="xs muted" style="margin-top:.6cqw">精確點位公開可能招致惡意捕捉，僅開放機關與認證志工。</p>
+      </div>
+      <div class="card" style="padding:1.1cqw 1.2cqw;flex:1">
+        <div class="grid xs" style="grid-template-columns:auto 1fr 1fr;gap:.5cqw .9cqw;align-items:start">
+          <span></span><b>熱區</b><b>資源估算</b>
+          <span class="muted">輸入</span><span>去重後個體、座標、時間</span><span>在所動物年齡體型、入所紀錄</span>
+          <span class="muted">方法</span><span>網格聚合與密度估計</span><span>時間序列預測＋規則計算</span>
+          <span class="muted">輸出</span><span>分級熱區、未剪耳比例</span><span>下月入所量、物資需求</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><span class="pageno">09</span></section>
+
+<!-- 10 AI 方法三 -->
+<section class="slide" id="s10"><div class="in">
+  <div class="kicker">AI 應用方法 ③｜拍照建檔與健康提示</div>
+  <h2>承辦人只確認，不填寫</h2>
+  <div style="display:flex;gap:2.6cqw;flex:1;min-height:0">
+    <div class="vstack" style="align-items:center;gap:.5cqw">
+      <div class="phone big" style="width:19.5cqw">
+        <div class="top">新增入所動物</div>
+        <div class="body">
+          <div class="photo" style="height:8cqw"><svg viewBox="0 0 130 92" class="dog-k" style="width:48%"><use href="#dog"/></svg></div>
+          <div><div class="lbl">AI 預填（錯的才改）</div><div class="chips" style="margin-top:.25cqw"><span class="chip ai">犬</span><span class="chip ai">黑色</span><span class="chip ai">中型</span><span class="chip ai">成犬</span><span class="chip warn">剪耳？</span></div></div>
+          <div><div class="lbl">性別</div><div class="chips"><span class="chip on">公</span><span class="chip">母</span><span class="chip">未確認</span></div></div>
+          <div><div class="lbl">結紮</div><div class="chips"><span class="chip">已</span><span class="chip on">未</span><span class="chip">未確認</span></div></div>
+          <div><div class="lbl">疫苗・晶片・健康</div><div class="chips"><span class="chip on">待施打</span><span class="chip on">無晶片</span><span class="chip on">良好</span></div></div>
+          <div class="row"><span class="chip">語音備註</span><span class="chip">同批複製</span></div>
+          <div class="btn">存檔</div>
+        </div>
+      </div>
+      <span class="mock-tag">介面示意</span>
+    </div>
+    <div class="vstack" style="flex:1;gap:1.1cqw;justify-content:space-between;min-width:0">
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:1.1cqw">
+        <div class="card hstack" style="padding:1.3cqw 1.5cqw;gap:1.3cqw"><span class="ico lg c-blue"><svg class="ic"><use href="#i-cam"/></svg></span><div><b style="font-size:3.4cqw;line-height:1.1">1 <span style="font-size:1.4cqw">張</span></b><p class="small muted">照片</p></div></div>
+        <div class="card hstack" style="padding:1.3cqw 1.5cqw;gap:1.3cqw"><span class="ico lg c-amber"><svg class="ic"><use href="#i-tap"/></svg></span><div><b style="font-size:3.4cqw;line-height:1.1">5 <span style="font-size:1.4cqw">下</span></b><p class="small muted">點選</p></div></div>
+        <div class="card hstack" style="padding:1.3cqw 1.5cqw;gap:1.3cqw"><span class="ico lg c-teal"><svg class="ic"><use href="#i-form"/></svg></span><div><b style="font-size:3.4cqw;line-height:1.1">0 <span style="font-size:1.4cqw">次</span></b><p class="small muted">打字</p></div></div>
+      </div>
+      <div class="card" style="padding:1.1cqw 1.3cqw">
+        <div class="row" style="margin-bottom:.7cqw"><h3>一份檔案 20 個欄位，從哪裡來</h3><span class="xs muted">滑鼠移到方塊可看欄位名稱</span></div>
+        <div id="fields" style="display:flex;gap:1cqw"></div>
+      </div>
+      <div class="card" style="padding:1cqw 1.3cqw">
+        <div class="row"><h3>健康提示</h3><span class="xs muted">提醒與輔助，不輸出診斷</span></div>
+        <div style="display:grid;grid-template-columns:auto 1fr auto 1fr auto 1fr auto;align-items:center;gap:.6cqw;margin-top:.7cqw" class="xs">
+          <span class="hstack" style="gap:.4cqw"><span class="ico sm c-blue"><svg class="ic"><use href="#i-cage"/></svg></span>入所</span><i style="border-top:.2cqw dashed #cdbfae"></i>
+          <span class="hstack" style="gap:.4cqw"><span class="ico sm c-blue"><svg class="ic"><use href="#i-plus"/></svg></span>疫苗提醒</span><i style="border-top:.2cqw dashed #cdbfae"></i>
+          <span class="hstack" style="gap:.4cqw"><span class="ico sm c-blue"><svg class="ic"><use href="#i-clock"/></svg></span>結紮排程</span><i style="border-top:.2cqw dashed #cdbfae"></i>
+          <span class="hstack" style="gap:.4cqw"><span class="ico sm c-amber"><svg class="ic"><use href="#i-cam"/></svg></span>補拍比對：建議獸醫檢查</span>
+        </div>
+      </div>
+      <p class="xs muted" style="border:1px solid var(--line);border-radius:.6cqw;padding:.5cqw .9cqw;background:#fff">本作品提供之資訊僅供輔助參考，不能取代獸醫師之診斷、治療或專業建議。貓犬之健康與營養需求可能因個體狀況而異，如有健康疑慮或需要調整飲食與照護方式，請諮詢合格獸醫師。</p>
+    </div>
+  </div>
+</div><span class="pageno">10</span></section>
+
+<!-- 11 Demo -->
+<section class="slide" id="s11"><div class="in">
+  <div class="kicker">Demo／Prototype 展示</div>
+  <h2 style="margin-bottom:1cqw">三分鐘，看一隻狗從街頭到上架</h2>
+  <div style="display:flex;gap:1.2cqw;justify-content:center;align-items:center;flex:1;min-height:0">
+    <div class="vstack" style="align-items:center;gap:.5cqw">
+      <div class="phone" style="width:13.6cqw">
+        <div class="top">通報浪浪</div>
+        <div class="body">
+          <div class="photo" style="height:6.6cqw"><svg viewBox="0 0 130 92" class="dog-y" style="width:56%"><use href="#dog"/></svg></div>
+          <div class="lbl">AI 辨識結果</div>
+          <div class="chips"><span class="chip ai">犬</span><span class="chip ai">黃色</span><span class="chip ai">有項圈</span></div>
+          <div class="hstack lbl" style="gap:.3cqw"><svg class="ic" style="font-size:1cqw;color:var(--accent)"><use href="#i-pin"/></svg>已取得目前位置</div>
+          <div class="note teal xs" style="padding:.4cqw .6cqw">附近有 1 筆相似的走失協尋</div>
+          <div class="btn">送出通報</div>
+        </div>
+      </div>
+      <b class="small">① 民眾通報</b>
+    </div>
+    <span class="arr">→</span>
+    <div class="vstack" style="align-items:center;gap:.5cqw">
+      <div class="phone" style="width:13.6cqw">
+        <div class="top">走失比對</div>
+        <div class="body">
+          <div class="row" style="gap:.4cqw"><div class="photo" style="height:5.4cqw;flex:1"><svg viewBox="0 0 130 92" class="dog-y" style="width:80%"><use href="#dog"/></svg></div><div class="photo" style="height:5.4cqw;flex:1;background:linear-gradient(#f0e6d6 0 60%,#b9a48c 60%)"><svg viewBox="0 0 130 92" class="dog-y" style="width:80%"><use href="#dog"/></svg></div></div>
+          <div class="row lbl"><span>通報照片</span><span>協尋照片</span></div>
+          <div><div class="row"><span class="lbl">相似度</span><b>0.93</b></div><div style="height:.6cqw;border-radius:99px;background:var(--line);margin-top:.2cqw"><i style="display:block;height:100%;width:93%;border-radius:99px;background:var(--teal)"></i></div></div>
+          <div class="row"><span class="lbl">距離走失地點</span><b>600 m</b></div>
+          <div class="row"><span class="lbl">走失時間</span><b>3 天前</b></div>
+          <div class="btn">通知飼主確認</div>
+        </div>
+      </div>
+      <b class="small">② 走失比對命中</b>
+    </div>
+    <span class="arr">→</span>
+    <div class="vstack" style="align-items:center;gap:.5cqw">
+      <div class="phone" style="width:13.6cqw">
+        <div class="top">新增入所動物</div>
+        <div class="body">
+          <div class="photo" style="height:6.6cqw"><svg viewBox="0 0 130 92" class="dog-k" style="width:56%"><use href="#dog"/></svg></div>
+          <div class="chips"><span class="chip ai">犬</span><span class="chip ai">黑色</span><span class="chip ai">成犬</span></div>
+          <div class="chips"><span class="chip on">公</span><span class="chip on">未結紮</span><span class="chip on">無晶片</span></div>
+          <div class="chips"><span class="chip on">待施打</span><span class="chip on">良好</span></div>
+          <div class="btn">存檔</div>
+        </div>
+      </div>
+      <b class="small">③ 拍照建檔</b>
+    </div>
+    <span class="arr">→</span>
+    <div class="vstack" style="align-items:center;gap:.5cqw">
+      <div class="phone" style="width:13.6cqw">
+        <div class="top">送養卡</div>
+        <div class="body">
+          <div class="photo" style="height:6.6cqw"><svg viewBox="0 0 130 92" class="dog-k" style="width:56%"><use href="#dog"/></svg><span class="pill p-red" style="position:absolute;left:.4cqw;top:.4cqw;font-size:.72cqw">在所 63 天</span></div>
+          <b>阿墨｜成犬・公・中型</b>
+          <div class="xs muted">安靜穩定，散步不暴衝，喜歡靠在人腳邊休息。</div>
+          <div class="chips"><span class="chip ai">AI 產生文案</span><span class="chip">已結紮</span></div>
+          <div class="btn">分享到社群</div>
+        </div>
+      </div>
+      <b class="small">④ 自動上架</b>
+    </div>
+    <span class="arr">→</span>
+    <div class="vstack" style="align-items:center;gap:.5cqw">
+      <div class="browser" style="width:15cqw">
+        <div class="bar" style="height:1.6cqw"><i></i><i></i><i></i></div>
+        <div style="padding:.6cqw"><svg class="map" viewBox="0 0 400 240"><use href="#basemap" width="400" height="240"/><circle cx="110" cy="85" r="78" fill="url(#hot)"/><circle cx="295" cy="165" r="66" fill="url(#hot)" opacity=".85"/></svg>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:.4cqw;margin-top:.5cqw"><div class="kpi" style="padding:.3cqw .5cqw"><b style="font-size:1.1cqw">86%</b><span style="font-size:.7cqw">佔用率</span></div><div class="kpi" style="padding:.3cqw .5cqw"><b style="font-size:1.1cqw">＋12%</b><span style="font-size:.7cqw">入所預測</span></div></div>
+        </div>
+      </div>
+      <b class="small">⑤ 機關儀表板</b>
+    </div>
+  </div>
+  <div style="margin-top:1.2cqw">
+    <div style="display:flex;gap:.25cqw;font-size:.9cqw;text-align:center;color:#fff;font-weight:700">
+      <div style="flex:20;background:#8a7f75;border-radius:.5cqw 0 0 .5cqw;padding:.45cqw 0">問題</div>
+      <div style="flex:40;background:var(--accent);padding:.45cqw 0">① 拍照通報</div>
+      <div style="flex:30;background:var(--accent);padding:.45cqw 0">② 去重與走失比對</div>
+      <div style="flex:45;background:var(--blue);padding:.45cqw 0">③④ 建檔與上架</div>
+      <div style="flex:25;background:var(--blue);padding:.45cqw 0">⑤ 儀表板</div>
+      <div style="flex:20;background:#8a7f75;border-radius:0 .5cqw .5cqw 0;padding:.45cqw 0">成效</div>
+    </div>
+    <div style="display:flex;gap:.25cqw;font-size:.85cqw;color:var(--muted);margin-top:.2cqw">
+      <span style="flex:20">0:00</span><span style="flex:40">0:20</span><span style="flex:30">1:00</span><span style="flex:45">1:30</span><span style="flex:25">2:15</span><span style="flex:20;display:flex;justify-content:space-between"><span>2:40</span><span>3:00</span></span>
+    </div>
+  </div>
+</div><span class="pageno">11</span></section>
+
+<!-- 12 獨特性 -->
+<section class="slide" id="s12"><div class="in">
+  <div class="kicker">獨特性與差異化</div>
+  <h2>現在的做法，和我們的做法</h2>
+  <style>
+    .vs{display:grid;grid-template-columns:12cqw 1fr auto 1fr;gap:1cqw 1.2cqw;align-items:center;font-size:1.5cqw}
+    .vs .was,.vs .now{border-radius:1cqw;padding:1.15cqw 1.3cqw;display:flex;align-items:center;gap:.9cqw;font-size:1.3cqw}
+    .vs .was{background:var(--tint);color:var(--muted)} .vs .now{background:var(--teal-soft);font-weight:500}
+    .vs .was .ic{color:#b0a498;font-size:1.7cqw} .vs .now .ic{color:var(--teal);font-size:1.7cqw}
+  </style>
+  <div class="vs">
+    <span></span><b class="small muted" style="padding-left:1.1cqw">現況</b><span></span><b class="small" style="padding-left:1.1cqw;color:#0a6f58">Petter</b>
+    <div class="hstack" style="gap:.7cqw"><span class="ico sm c-red"><svg class="ic"><use href="#i-mega"/></svg></span><b>通報</b></div><div class="was"><svg class="ic"><use href="#i-x"/></svg>電話或表單，文字描述，常缺座標</div><span class="arr">→</span><div class="now"><svg class="ic"><use href="#i-check"/></svg>拍一張照片，自動帶入定位與特徵</div>
+    <div class="hstack" style="gap:.7cqw"><span class="ico sm c-red"><svg class="ic"><use href="#i-paw"/></svg></span><b>數量統計</b></div><div class="was"><svg class="ic"><use href="#i-x"/></svg>一筆通報算一筆，同一隻重複計算</div><span class="arr">→</span><div class="now"><svg class="ic"><use href="#i-check"/></svg>影像比對去重，以個體計數</div>
+    <div class="hstack" style="gap:.7cqw"><span class="ico sm c-red"><svg class="ic"><use href="#i-search"/></svg></span><b>走失協尋</b></div><div class="was"><svg class="ic"><use href="#i-x"/></svg>飼主在社群貼文，靠人眼逐篇比對</div><span class="arr">→</span><div class="now"><svg class="ic"><use href="#i-check"/></svg>通報當下自動比對，入所前攔下</div>
+    <div class="hstack" style="gap:.7cqw"><span class="ico sm c-blue"><svg class="ic"><use href="#i-form"/></svg></span><b>收容建檔</b></div><div class="was"><svg class="ic"><use href="#i-x"/></svg>人工輸入每個欄位，另寫介紹文</div><span class="arr">→</span><div class="now"><svg class="ic"><use href="#i-check"/></svg>拍照預填、點選確認、文案自動產生</div>
+    <div class="hstack" style="gap:.7cqw"><span class="ico sm c-blue"><svg class="ic"><use href="#i-box"/></svg></span><b>資源分配</b></div><div class="was"><svg class="ic"><use href="#i-x"/></svg>依經驗或通報量</div><span class="arr">→</span><div class="now"><svg class="ic"><use href="#i-check"/></svg>依去重熱區、未剪耳比例與入所預測</div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:auto">
+    <div class="hstack card" style="background:var(--ink);color:#fff;border:0"><span class="ico sm" style="background:#fff;color:var(--ink)"><svg class="ic"><use href="#i-cam"/></svg></span><div><b>通報即建檔</b><p class="xs" style="opacity:.75">街頭紀錄直接成為收容檔案</p></div></div>
+    <div class="hstack card" style="background:var(--ink);color:#fff;border:0"><span class="ico sm" style="background:#fff;color:var(--ink)"><svg class="ic"><use href="#i-map"/></svg></span><div><b>熱區是去重後的數字</b><p class="xs" style="opacity:.75">反映動物分布，不是通報熱度</p></div></div>
+    <div class="hstack card" style="background:var(--ink);color:#fff;border:0"><span class="ico sm" style="background:#fff;color:var(--ink)"><svg class="ic"><use href="#i-home"/></svg></span><div><b>入所前攔下走失動物</b><p class="xs" style="opacity:.75">把籠位留給真正需要的動物</p></div></div>
+  </div>
+</div><span class="pageno">12</span></section>
+
+<!-- 13 可行性與預期效益 -->
+<section class="slide" id="s13"><div class="in">
+  <div class="kicker">可行性與預期效益</div>
+  <h2>先做四個畫面，用公開資料解決冷啟動</h2>
+  <div style="position:relative;height:9.6cqw;margin:0 1cqw 1.4cqw">
+    <div style="position:absolute;left:0;right:0;top:1.1cqw;border-top:.25cqw solid var(--line)"></div>
+    <div class="ms" style="left:0"><i></i><b>11/16</b><span>開始開發</span></div>
+    <div class="ms" style="left:17%"><i></i><b>12/2</b><span>早鳥報名</span></div>
+    <div class="ms" style="left:55%"><i style="background:var(--accent)"></i><b>1/6</b><span>初賽繳件</span></div>
+    <div class="ms" style="left:77%"><i></i><b>1/27</b><span>決賽名單</span></div>
+    <div class="ms" style="left:100%"><i style="background:var(--accent)"></i><b>2/17</b><span>Demo Day</span></div>
+    <div style="position:absolute;left:0;width:55%;top:5.4cqw;background:var(--accent-soft);border-radius:.6cqw;padding:.4cqw 1cqw;font-size:1.05cqw"><b>初賽：</b>通報、辨識、地圖、建檔四個畫面原型＋Demo 影片</div>
+    <div style="position:absolute;left:55.5%;right:0;top:5.4cqw;background:var(--blue-soft);border-radius:.6cqw;padding:.4cqw 1cqw;font-size:1.05cqw"><b>決賽：</b>個體比對、儀表板、可操作 Prototype</div>
+    <style>.ms{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:.95cqw;line-height:1.3;white-space:nowrap}.ms i{width:1.2cqw;height:1.2cqw;border-radius:50%;background:var(--ink);border:.25cqw solid var(--paper);margin:.5cqw 0 .3cqw}.ms span{color:var(--muted)}.ms:nth-child(2){transform:none;align-items:flex-start}.ms:nth-child(6){transform:translateX(-100%);align-items:flex-end}</style>
+  </div>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr 1fr;flex:1;min-height:0">
+    <div class="card vstack" style="gap:.8cqw">
+      <h3>技術架構</h3>
+      <div class="hstack" style="gap:.6cqw;flex:1">
+        <div class="vstack" style="align-items:center;gap:.3cqw;text-align:center"><span class="ico c-red"><svg class="ic"><use href="#i-phone"/></svg></span><span class="xs">手機網頁</span></div>
+        <span class="arr">→</span>
+        <div class="vstack" style="align-items:center;gap:.3cqw;text-align:center"><span class="ico c-ink"><svg class="ic"><use href="#i-db"/></svg></span><span class="xs">後端 API</span></div>
+        <span class="arr">→</span>
+        <div class="vstack xs" style="gap:.4cqw;flex:1">
+          <div class="hstack" style="gap:.5cqw;background:var(--teal-soft);border-radius:.6cqw;padding:.4cqw .7cqw"><svg class="ic" style="font-size:1.3cqw;color:var(--teal)"><use href="#i-spark"/></svg>視覺語言模型 API</div>
+          <div class="hstack" style="gap:.5cqw;background:var(--teal-soft);border-radius:.6cqw;padding:.4cqw .7cqw"><svg class="ic" style="font-size:1.3cqw;color:var(--teal)"><use href="#i-search"/></svg>開源影像嵌入＋向量資料庫</div>
+          <div class="hstack" style="gap:.5cqw;background:var(--tint);border-radius:.6cqw;padding:.4cqw .7cqw"><svg class="ic" style="font-size:1.3cqw;color:var(--muted)"><use href="#i-map"/></svg>地圖服務</div>
+        </div>
+      </div>
+      <p class="xs muted">資料：民眾上傳取得同意；走失協尋由飼主登錄；示範用公開資料與自拍照片</p>
+    </div>
+    <div class="card vstack" style="gap:.6cqw">
+      <h3>風險與對策</h3>
+      <div class="hstack small" style="gap:.7cqw"><span class="ico sm c-amber"><svg class="ic"><use href="#i-paw"/></svg></span><div><b>比對準確度</b><p class="xs muted">候選排序＋人工確認</p></div></div>
+      <div class="hstack small" style="gap:.7cqw"><span class="ico sm c-amber"><svg class="ic"><use href="#i-chart"/></svg></span><div><b>初期通報量少</b><p class="xs muted">用公開認領養資料的尋獲地鋪底</p></div></div>
+      <div class="hstack small" style="gap:.7cqw"><span class="ico sm c-amber"><svg class="ic"><use href="#i-shield"/></svg></span><div><b>隱私與動物安全</b><p class="xs muted">公開版降低精度、分級權限</p></div></div>
+      <div class="hstack small" style="gap:.7cqw"><span class="ico sm c-amber"><svg class="ic"><use href="#i-form"/></svg></span><div><b>增加收容所負擔</b><p class="xs muted">欄位對齊現行格式，可匯出</p></div></div>
+    </div>
+    <div class="card vstack" style="gap:.7cqw">
+      <h3>成效指標</h3>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:.7cqw;flex:1">
+        <div class="kpi vstack" style="align-items:center;justify-content:center;gap:.2cqw"><svg class="ic" style="font-size:2.2cqw;color:var(--teal)"><use href="#i-down"/></svg><b style="font-size:1.15cqw">入所數</b></div>
+        <div class="kpi vstack" style="align-items:center;justify-content:center;gap:.2cqw"><svg class="ic" style="font-size:2.2cqw;color:var(--teal)"><use href="#i-up"/></svg><b style="font-size:1.15cqw">走失尋回率</b></div>
+        <div class="kpi vstack" style="align-items:center;justify-content:center;gap:.2cqw"><svg class="ic" style="font-size:2.2cqw;color:var(--teal)"><use href="#i-down"/></svg><b style="font-size:1.15cqw">建檔時間</b></div>
+        <div class="kpi vstack" style="align-items:center;justify-content:center;gap:.2cqw"><svg class="ic" style="font-size:2.2cqw;color:var(--teal)"><use href="#i-down"/></svg><b style="font-size:1.15cqw">平均在所天數</b></div>
+      </div>
+      <p class="xs muted">建檔時間前後對比：<span class="todo">待實地計時</span></p>
+    </div>
+  </div>
+</div><span class="pageno">13</span></section>
+
+<!-- 14 後續發展 -->
+<section class="slide" id="s14"><div class="in">
+  <div class="kicker">後續發展潛力</div>
+  <h2>從一個縣市試點，到資源分配的共同底圖</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5cqw;align-items:end;flex:1;min-height:0">
+    <div class="vstack" style="gap:.8cqw">
+      <svg viewBox="0 0 200 90" style="width:62%;margin:0 auto" aria-hidden="true"><circle cx="100" cy="50" r="26" fill="#c0392b" fill-opacity=".18" stroke="#c0392b" stroke-width="2"/><use href="#pinf" x="88" y="30" width="24" height="24" style="color:#c0392b"/></svg>
+      <div class="card" style="border-top:.45cqw solid var(--accent);min-height:15cqw"><span class="pill p-red">第一階段</span><h3 style="margin:.7cqw 0 .4cqw">單一縣市試點</h3><p class="small muted">與一間收容所及動保單位合作，驗證建檔時間與走失尋回率。</p></div>
+    </div>
+    <div class="vstack" style="gap:.8cqw">
+      <svg viewBox="0 0 200 90" style="width:62%;margin:0 auto" aria-hidden="true"><circle cx="70" cy="50" r="26" fill="#c27c12" fill-opacity=".18" stroke="#c27c12" stroke-width="2"/><rect x="118" y="26" width="52" height="48" rx="8" fill="#fff" stroke="#c27c12" stroke-width="2"/><path d="M96 44h22M118 56H96" stroke="#c27c12" stroke-width="2.5" stroke-linecap="round"/><path d="M112 39l6 5-6 5M102 51l-6 5 6 5" fill="none" stroke="#c27c12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 40h32M128 50h32M128 60h20" stroke="#c27c12" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <div class="card" style="border-top:.45cqw solid var(--amber);min-height:20cqw"><span class="pill p-amber">第二階段</span><h3 style="margin:.7cqw 0 .4cqw">機關系統介接</h3><p class="small muted">與現行收容管理系統資料互通，避免重複輸入。需機關配合。</p></div>
+    </div>
+    <div class="vstack" style="gap:.8cqw">
+      <svg viewBox="0 0 200 90" style="width:62%;margin:0 auto" aria-hidden="true"><g fill="#0f9a7a" fill-opacity=".18" stroke="#0f9a7a" stroke-width="2"><circle cx="50" cy="55" r="20"/><circle cx="100" cy="36" r="24"/><circle cx="152" cy="56" r="20"/></g><g stroke="#0f9a7a" stroke-width="2" stroke-dasharray="4 4"><path d="M66 48l14-5M122 44l14 5"/></g></svg>
+      <div class="card" style="border-top:.45cqw solid var(--teal);min-height:25cqw"><span class="pill p-teal">第三階段</span><h3 style="margin:.7cqw 0 .4cqw">擴展與資源媒合</h3><p class="small muted">擴展至其他縣市；企業與民間的捐贈物資，依在所動物組成與入所預測分配到最需要的收容所。</p></div>
+    </div>
+  </div>
+  <div class="note teal" style="margin-top:1.3cqw">延伸應用：建檔產生的結構化動物資料，可作為送養端飼主與動物適配的基礎。</div>
+</div><span class="pageno">14</span></section>
+
+<!-- 15 團隊與補充資料 -->
+<section class="slide" id="s15"><div class="in">
+  <div class="kicker">團隊與補充資料</div>
+  <h2>團隊分工與外部資源</h2>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:1.5cqw">
+    <div class="card vstack" style="align-items:center;gap:.5cqw;text-align:center"><span class="ico lg c-red"><svg class="ic"><use href="#i-user"/></svg></span><b>隊長</b><span class="todo">姓名｜專長</span></div>
+    <div class="card vstack" style="align-items:center;gap:.5cqw;text-align:center"><span class="ico lg c-teal"><svg class="ic"><use href="#i-spark"/></svg></span><b>AI 開發</b><span class="todo">姓名｜專長</span></div>
+    <div class="card vstack" style="align-items:center;gap:.5cqw;text-align:center"><span class="ico lg c-blue"><svg class="ic"><use href="#i-phone"/></svg></span><b>前端與介面</b><span class="todo">姓名｜專長</span></div>
+    <div class="card vstack" style="align-items:center;gap:.5cqw;text-align:center"><span class="ico lg c-amber"><svg class="ic"><use href="#i-chat"/></svg></span><b>企劃與訪談</b><span class="todo">姓名｜專長</span></div>
+    <div class="card vstack" style="align-items:center;gap:.5cqw;text-align:center;border-style:dashed"><span class="ico lg" style="background:var(--tint);color:var(--muted)"><svg class="ic"><use href="#i-users"/></svg></span><b>指導老師</b><span class="todo">選填</span></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.5fr 1fr;flex:1;min-height:0">
+    <div class="card">
+      <h3 style="margin-bottom:.8cqw">使用的模型與外部資源</h3>
+      <div class="grid small" style="grid-template-columns:auto 1fr auto;gap:.7cqw 1.4cqw;align-items:center">
+        <span class="hstack" style="gap:.6cqw"><svg class="ic" style="color:var(--teal);font-size:1.5cqw"><use href="#i-spark"/></svg>視覺語言模型</span><span class="todo" style="justify-self:start">名稱待定</span><span class="todo">授權待補</span>
+        <span class="hstack" style="gap:.6cqw"><svg class="ic" style="color:var(--teal);font-size:1.5cqw"><use href="#i-search"/></svg>影像嵌入模型</span><span class="todo" style="justify-self:start">名稱待定</span><span class="todo">授權待補</span>
+        <span class="hstack" style="gap:.6cqw"><svg class="ic" style="color:var(--blue);font-size:1.5cqw"><use href="#i-db"/></svg>開放資料</span><span>農業部動物認領養資料</span><span class="todo">確認授權條款</span>
+        <span class="hstack" style="gap:.6cqw"><svg class="ic" style="color:var(--blue);font-size:1.5cqw"><use href="#i-map"/></svg>地圖服務</span><span class="todo" style="justify-self:start">名稱待定</span><span class="todo">授權待補</span>
+      </div>
+    </div>
+    <div class="card vstack" style="gap:.8cqw">
+      <div class="hstack"><span class="ico sm c-amber"><svg class="ic"><use href="#i-chat"/></svg></span><h3>實地訪談</h3></div>
+      <p class="small muted">收容所或動保志工訪談摘要、建檔實測紀錄</p>
+      <span class="todo" style="align-self:flex-start">待補</span>
+    </div>
+  </div>
+</div><span class="pageno">15</span></section>
+
+</main>
+
+<div class="toolbar"><button onclick="window.print()">列印／存成 PDF</button></div>
+
+<script>
+// 籠位示意：24 格，21 格在所（其中 4 格其實有飼主），3 格空位
+(function(){
+  var el=document.getElementById('cages'); if(!el) return;
+  var owned=[2,9,13,20];
+  for(var i=0;i<24;i++){
+    var c=document.createElement('div');
+    c.style.cssText='aspect-ratio:1;border-radius:.35cqw;display:flex;align-items:center;justify-content:center;font-size:1.3cqw';
+    if(i>=21){c.style.border='1px dashed #b9ada0';}
+    else{
+      var o=owned.indexOf(i)>-1;
+      c.style.background=o?'var(--amber)':'#d8cec2'; c.style.color=o?'#fff':'#8a7f75';
+      c.innerHTML='<svg class="ic"><use href="#i-paw"/></svg>';
+    }
+    el.appendChild(c);
+  }
+})();
+// 欄位來源：20 個欄位，依來源分三組
+(function(){
+  var el=document.getElementById('fields'); if(!el) return;
+  var groups=[
+    {name:'自動帶入',color:'var(--blue)',items:['編號','入所日期','入所天數','建檔人','尋獲地點','通報照片']},
+    {name:'AI 完成',color:'var(--teal)',items:['種類','毛色','體型','年齡階段','剪耳','項圈','外傷','送養文案','特徵標籤']},
+    {name:'點選',color:'var(--amber)',items:['性別','結紮','疫苗','晶片','健康狀況']}
+  ];
+  groups.forEach(function(g){
+    var w=document.createElement('div'); w.style.cssText='flex:'+g.items.length+';min-width:0';
+    var r=document.createElement('div'); r.style.cssText='display:flex;gap:.3cqw';
+    g.items.forEach(function(n){var s=document.createElement('i');s.title=g.name+'：'+n;s.style.cssText='flex:1;aspect-ratio:1;border-radius:.35cqw;background:'+g.color;r.appendChild(s);});
+    var l=document.createElement('div'); l.style.cssText='font-size:1.05cqw;margin-top:.4cqw;white-space:nowrap';
+    l.innerHTML='<b>'+g.name+' '+g.items.length+'</b>';
+    w.appendChild(r); w.appendChild(l); el.appendChild(w);
+  });
+})();
+// 方向鍵切換頁面
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  function current(){var m=window.innerHeight/2,i=0;slides.forEach(function(s,k){if(s.getBoundingClientRect().top<m)i=k;});return i;}
+  document.addEventListener('keydown',function(e){
+    var i=current();
+    if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();slides[Math.min(i+1,slides.length-1)].scrollIntoView({behavior:'smooth'});}
+    if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>-1){e.preventDefault();slides[Math.max(i-1,0)].scrollIntoView({behavior:'smooth'});}
+  });
+})();
+</script>
+</body>
+</html>

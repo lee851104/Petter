@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相遇｜負責任的飼主 Demo</title>
+<style>
+  :root{
+    --brand:#E8602F; --brand-d:#C94B1F; --brand-soft:#FFF1EA; --navy:#1F2A4D; --ink:#2A2F3A; --muted:#5E6677;
+    --line:#EDE6DF; --bg:#FFFFFF; --soft:#FCF8F5; --green:#0E8A7E; --green-soft:#E6F6F3; --amber:#B9620A; --amber-soft:#FFF4E2;
+    --red:#D32F3A; --red-soft:#FDECEE; --yellow:#F5B700;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+  header{background:var(--brand);color:#fff}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:26px;padding-bottom:22px;gap:20px}
+  header h1{font-size:52px;font-weight:900;letter-spacing:.04em;line-height:1.1}
+  header p{font-size:18px;opacity:.95}
+  .score-pill{background:#fff;color:var(--navy);border-radius:22px;padding:14px 26px;display:flex;align-items:center;gap:14px;font-size:17px;white-space:nowrap}
+  .score-pill b{font-size:40px;font-weight:900;color:var(--brand-d);line-height:1}
+
+  nav{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:10}
+  nav .wrap{display:flex;gap:6px;overflow-x:auto}
+  nav button{background:none;border:none;padding:16px 14px 14px;font-size:17px;font-weight:800;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:8px}
+  nav button i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand-d);font-size:13px;display:grid;place-items:center}
+  nav button.on{color:var(--navy);border-bottom-color:var(--brand)}
+
+  main{padding:34px 0 20px}
+  .tab{display:none}.tab.on{display:block}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}
+  h2{font-size:34px;font-weight:900;color:var(--navy)}
+  .lead{color:var(--muted);font-size:16.5px;max-width:680px;margin-top:6px}
+  h3{font-size:20px;font-weight:900;color:var(--navy);margin-bottom:12px}
+  h4{font-size:16px;font-weight:900;color:var(--navy);margin:14px 0 8px}
+
+  .grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+  .card + .card{margin-top:20px}
+  .row{padding:16px 0;border-bottom:1px solid var(--line)}
+  .row:first-child{padding-top:0}.row:last-child{border-bottom:none;padding-bottom:0}
+  .row-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .row-top b{font-size:17px;font-weight:900;color:var(--navy)}
+  .row-top span{font-weight:900;color:var(--navy);font-size:17px;white-space:nowrap}
+  .sub{font-size:14px;color:var(--muted)}
+  .bar{height:9px;border-radius:9px;background:var(--brand-soft);margin:10px 0 12px;overflow:hidden}
+  .bar div{height:100%;background:var(--brand);border-radius:9px;transition:width .3s}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-size:15px;font-weight:600}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip:disabled{opacity:.45;cursor:not-allowed}
+  .btn{border:none;background:var(--brand);color:#fff;border-radius:12px;padding:10px 20px;font-weight:900;font-size:15.5px}
+  .btn:hover{background:var(--brand-d)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .btn.navy{background:var(--navy)}
+  .btn.sm{padding:7px 14px;font-size:14px;border-radius:10px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  input[type=text],input[type=number],select,textarea{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;width:100%;font-size:15.5px}
+  textarea{min-height:70px;resize:vertical}
+  label.ck{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15.5px;cursor:pointer}
+  label.ck input{width:18px;height:18px;accent-color:var(--brand)}
+
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:none;background:#fff;padding:6px 14px;font-size:14px;font-weight:700;color:var(--muted)}
+  .seg button.on{background:var(--brand);color:#fff}
+
+  .ring{position:relative;width:200px;height:200px;margin:4px auto 8px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .num b{font-size:58px;font-weight:900;color:var(--navy);line-height:1}
+  .ring .num span{font-size:14px;color:var(--muted)}
+  .center{text-align:center}
+
+  .note{border-left:4px solid var(--yellow);background:var(--soft);border-radius:0 12px 12px 0;padding:10px 14px;font-size:14.5px;color:var(--ink);margin-top:14px}
+  .note.ok{border-color:var(--green);background:var(--green-soft)}
+  .note.warn{border-color:var(--red);background:var(--red-soft)}
+  .tip{font-size:13.5px;color:var(--muted);margin-top:10px}
+  .disclaimer{margin-top:12px;font-size:13.5px;line-height:1.6;background:#F4F6FA;border:1px solid #DCE2EC;color:#3A4560;border-radius:12px;padding:10px 14px}
+  .disclaimer b{color:var(--navy)}
+
+  .light{display:inline-block;border-radius:999px;padding:5px 14px;font-weight:900;font-size:15px}
+  .light.g{background:var(--green-soft);color:var(--green)}.light.y{background:var(--amber-soft);color:var(--amber)}.light.r{background:var(--red-soft);color:var(--red)}
+  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .kv div{background:var(--soft);border-radius:12px;padding:10px 12px}
+  .kv b{display:block;font-size:20px;color:var(--navy);font-weight:900}
+  .kv span{font-size:13px;color:var(--muted)}
+
+  /* quiz */
+  .q{margin:14px 0}
+  .q p{font-weight:800;color:var(--navy);margin-bottom:8px}
+  .q .chip.right{background:var(--green);border-color:var(--green);color:#fff}
+  .q .chip.wrong{background:var(--red);border-color:var(--red);color:#fff}
+
+  /* pets */
+  .pets{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .pet{border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;background:#fff;position:relative}
+  .pet .pic{background:var(--brand-soft);height:150px;display:grid;place-items:center}
+  .pet .badge{position:absolute;top:10px;left:10px;background:var(--yellow);color:#4A3500;font-size:12.5px;font-weight:900;padding:3px 10px;border-radius:999px}
+  .pet .badge.like{background:var(--navy);color:#fff}
+  .pet .body{padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .pet .nm{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .pet .nm b{font-size:20px;font-weight:900;color:var(--navy)}
+  .pet .nm span{font-size:12.5px;color:var(--muted);text-align:right}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .stats b{display:block;font-size:19px;font-weight:900;color:var(--navy)}
+  .stats span{font-size:11.5px;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:5px}
+  .tags span{font-size:12.5px;font-weight:800;background:var(--brand-soft);color:var(--brand-d);border-radius:999px;padding:2px 9px}
+  .reason{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;color:var(--ink)}
+  .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+  .acts .btn{padding:6px 0;font-size:13.5px}
+  .apply{width:100%;margin-top:6px}
+  .pet.liked{outline:3px solid var(--brand)}
+  .section-t{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:19px;font-weight:900;color:var(--navy)}
+  .section-t small{font-size:14px;color:var(--muted);font-weight:600}
+
+  /* chat */
+  .chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto;margin-bottom:12px}
+  .msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:15px}
+  .msg.ai{background:var(--brand-soft);align-self:flex-start;border-top-left-radius:4px}
+  .msg.me{background:var(--navy);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+  .inrow{display:flex;gap:10px;margin-top:12px}
+  .inrow input{flex:1}
+  .mini{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:8px}
+  .mini .pic{width:56px;height:56px;border-radius:12px;background:var(--brand-soft);display:grid;place-items:center;flex:none}
+  .mini b{color:var(--navy)}
+  .mini .sub{font-size:13px}
+  .mini .btn{margin-left:auto}
+
+  /* applications */
+  .app{border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:90px 1fr auto;gap:18px;align-items:center}
+  .app + .app{margin-top:14px}
+  .app .pic{width:90px;height:90px;border-radius:16px;background:var(--brand-soft);display:grid;place-items:center}
+  .steps{display:flex;gap:6px;margin:8px 0}
+  .steps span{flex:1;text-align:center;font-size:12.5px;font-weight:800;padding:5px 0;border-radius:8px;background:#F2F2F4;color:#9AA0AC}
+  .steps span.done{background:var(--brand-soft);color:var(--brand-d)}
+  .steps span.now{background:var(--brand);color:#fff}
+  .queue{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .queue span{font-size:13px;border-radius:999px;padding:3px 10px;background:#F2F2F4;color:var(--muted)}
+  .queue span.me{background:var(--navy);color:#fff;font-weight:900}
+  .queue span.out{text-decoration:line-through;opacity:.6}
+  .app .side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:170px}
+
+  /* tracking */
+  .tl{display:flex;justify-content:space-between;position:relative;margin:10px 4px 6px}
+  .tl::before{content:"";position:absolute;left:12px;right:12px;top:11px;height:3px;background:var(--line)}
+  .tl div{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);font-weight:700}
+  .tl div span{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--line)}
+  .tl div.done span{background:var(--green);border-color:var(--green)}
+  .tl div.next span{border-color:var(--brand);background:var(--brand-soft)}
+  .tl div.next{color:var(--brand-d)}
+  .risk{border-radius:16px;padding:14px 16px;margin-top:14px}
+  .risk.lo{background:var(--green-soft)}.risk.md{background:var(--amber-soft)}.risk.hi{background:var(--red-soft)}
+  .risk b.lv{font-size:18px}
+  .risk.lo b.lv{color:var(--green)}.risk.md b.lv{color:var(--amber)}.risk.hi b.lv{color:var(--red)}
+  .risk ul{margin:6px 0 0 18px;font-size:14.5px}
+  .growth{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .growth div{background:var(--soft);border-radius:14px;padding:10px;text-align:center;font-size:13px}
+  .growth .pic{height:70px;display:grid;place-items:center;margin-bottom:4px}
+  .ctable{width:100%;border-collapse:collapse;font-size:14.5px}
+  .ctable td{padding:7px 4px;border-bottom:1px solid var(--line)}
+  .ctable td:last-child{text-align:right;font-weight:900}
+  .help{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .help button{border:1px solid #FECDD3;background:var(--red-soft);color:var(--red);border-radius:14px;padding:12px;font-weight:900;text-align:left}
+  .help button small{display:block;font-weight:600;color:var(--muted);font-size:13px}
+
+  /* kb */
+  .answer{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px}
+  .answer .q{margin:0 0 8px;font-weight:900;color:var(--navy)}
+  .answer .src{font-size:13px;color:var(--muted);margin-top:8px}
+  .answer.urgent{border-color:#F7B2B8;background:var(--red-soft)}
+  .answer.urgent .urg{color:var(--red);font-weight:900;font-size:17px}
+
+  /* 合拍度：同一把尺 */
+  .fit{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--green)}
+  .fit .fb{flex:1;height:7px;border-radius:7px;background:var(--green-soft);overflow:hidden}
+  .fit .fb div{height:100%;background:var(--green)}
+  .fit-why{font-size:12.5px;color:var(--muted);margin-top:-4px}
+  .rulers{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+  .ruler{display:grid;grid-template-columns:96px 1fr 96px 70px;align-items:center;gap:10px;font-size:14px;font-weight:800;color:var(--navy)}
+  .ruler>span:first-child{text-align:right}
+  .ruler .ln{position:relative;height:10px;border-radius:10px;background:#EEF0F4}
+  .ruler .ln i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #fff;box-shadow:0 1px 4px #0003}
+  .ruler .ln i.h{background:#3c4a63}.ruler .ln i.p{background:#e8891c}
+  .ruler .ln em{position:absolute;top:50%;height:4px;transform:translateY(-50%);background:#0E8A7E55}
+  .ruler b{font-size:13px;text-align:right}
+  .ruler b.ok{color:var(--green)}.ruler b.no{color:var(--red)}.ruler b.na{color:var(--muted)}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);font-weight:700}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+  .life5{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;gap:8px;margin:8px 0;font-size:14px;font-weight:800;color:var(--navy)}
+  .life5>span:first-child{text-align:right}
+  .life5 .dots{display:flex;justify-content:space-between;position:relative}
+  .life5 .dots::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;background:var(--line)}
+  .life5 .dots button{position:relative;width:22px;height:22px;border-radius:50%;border:2px solid #C9D2E3;background:#fff}
+  .life5 .dots button.on{background:#3c4a63;border-color:#3c4a63}
+  .push{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff}
+  .push + .push{margin-top:10px}
+  .push .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:19px}
+  .push .ic.h{background:#e6eaf2}.push .ic.p{background:#fff0dc}
+  .push b{color:var(--navy)}
+  .cand{display:grid;grid-template-columns:28px 1fr 120px 92px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .cand:last-child{border-bottom:none}
+  .cand .rk{font-weight:900;color:var(--muted)}
+  .cand.me{background:#F4F6FA;border-radius:10px;padding-left:6px}
+  .modal{position:fixed;inset:0;background:#1F2A4D66;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+  .modal.on{display:flex}
+  .modal .box{background:#fff;border-radius:22px;padding:24px 26px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
+  .two-push{display:grid;grid-template-columns:1fr 1.2fr;gap:20px;margin-top:26px}
+  footer{color:var(--muted);font-size:13.5px;padding:24px 0 40px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  .empty{color:var(--ink);font-size:16px}
+  .empty a{color:var(--brand-d);font-weight:900;cursor:pointer}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}.pets{grid-template-columns:repeat(2,1fr)}header h1{font-size:40px}.app{grid-template-columns:70px 1fr}.app .side{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div><h1>相遇</h1><p>負責任的飼主｜飼養前評估、雙向配對、送養後終養支持</p></div>
+  <div class="score-pill">我的認養人分數 <b id="hdrScore">0</b></div>
+</div></header>
+
+<nav><div class="wrap" id="nav"></div></nav>
+
+<main class="wrap">
+
+<!-- 1 評估 -->
+<section class="tab" id="t-eval">
+  <div class="head"><div><h2>飼養前評估：你的認養人分數</h2>
+    <p class="lead">分數由寵物登記、健檢紀錄、飼養知識測驗、志工、政府課程與保險累積。調整下面的項目，分數會即時更新；同一隻犬貓有多位申請者時，依這個分數排順位。</p></div></div>
+  <div class="grid2">
+    <div class="card" id="scoreItems"></div>
+    <div>
+      <div class="card center">
+        <div class="ring"><svg width="200" height="200"><circle cx="100" cy="100" r="86" fill="none" stroke="#FFF1EA" stroke-width="16"/>
+          <circle id="ringArc" cx="100" cy="100" r="86" fill="none" stroke="#E8602F" stroke-width="16" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="540" style="transition:stroke-dashoffset .4s"/></svg>
+          <div class="num"><b id="ringNum">0</b><span>滿分 100</span></div></div>
+        <div class="sub" id="ringSub"></div>
+        <div class="note" id="nextStep" style="text-align:left"></div>
+      </div>
+      <div class="card" id="quizCard"><h3>飼養知識測驗</h3><p class="sub">5 題，每題 20 分；測驗分數 × 0.25 計入認養人分數。</p><div id="quiz"></div></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card"><h3>飼養成本試算 <span class="sub">（申請前必做・不計分）</span></h3>
+      <div class="grid2" style="gap:12px">
+        <div><h4>犬／貓</h4><div class="chips" data-cost="sp"></div></div>
+        <div><h4>體型（犬）</h4><div class="chips" data-cost="size"></div></div>
+        <div><h4>年紀</h4><div class="chips" data-cost="age"></div></div>
+        <div><h4>縣市</h4><div class="chips" data-cost="city"></div></div>
+      </div>
+      <h4>我每月可負擔的金額（元）</h4>
+      <div class="inrow" style="margin-top:0"><input type="number" id="budget" value="3500" min="0" step="100"><button class="btn" id="calcBtn">試算</button></div>
+      <div id="costOut"></div>
+      <p class="tip">價格基準為示範值；正式版改用有來源的縣市動物醫院公告價。</p>
+    </div>
+    <div class="card"><h3>飼養承諾書 <span class="sub">（申請前必做・不計分）</span></h3>
+      <div id="commit"></div>
+      <div id="eligible"></div>
+      <p class="tip">送養後每次回報，系統會逐項對照當初的承諾。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 問卷 -->
+<section class="tab" id="t-pref">
+  <div class="head"><div><h2>偏好問卷</h2>
+    <p class="lead">每一項可選「一定要」或「偏好」。「一定要」不符合的犬貓不會出現；「偏好」每符合一項，期望符合度就提高。生活條件用來做雙向判斷：也看這隻犬貓適合什麼樣的家。</p></div>
+    <button class="btn" id="goMatch">看配對結果</button></div>
+  <div class="grid2">
+    <div class="card" id="prefGroups"></div>
+    <div><div class="card"><h3>生活條件</h3><div id="lifeGroups"></div><div class="note" id="prefSummary"></div></div><div class="card"><h3>✦ 你的生活節奏 <span class="sub">（AI 個性合拍度用）</span></h3><p class="sub">把你放上和犬貓同一組「個性尺」。收容所人員的行為觀察紀錄會由 AI 轉成牠在這些尺上的位置，兩邊越接近越合拍。</p><div id="rhythm" style="margin-top:8px"></div></div></div>
+  </div>
+</section>
+
+<!-- 3 配對 -->
+<section class="tab" id="t-match">
+  <div class="head"><div><h2>雙向配對推薦</h2>
+    <p class="lead">排序 = 犬貓分數 × 0.3 ＋ 期望符合度 × 0.3 ＋ <b>個性合拍度 × 0.4</b>。合拍度由 AI 把人和牠放上同一組個性尺比對，配對結果同時推給認養人與收容所。按「喜歡」的動物會讓相似花色與個性往前排；名單中固定保留長期待認養專區名額。</p></div>
+    <button class="btn ghost" data-go="pref">修改問卷</button></div>
+  <div id="matchOut"></div>
+  <div id="pushOut"></div>
+</section>
+
+<!-- 4 AI 找寵物 -->
+<section class="tab" id="t-ai">
+  <div class="head"><div><h2>AI 找寵物</h2>
+    <p class="lead">用一句話描述想要的寵物，AI 轉成條件後搜尋並說明推薦理由；也可以上傳照片找外觀相似的犬貓，或比對走失寵物。</p></div></div>
+  <div class="grid2">
+    <div class="card"><h3>對話式找寵物</h3>
+      <div class="chat" id="chat"></div>
+      <div class="chips" id="chatChips"></div>
+      <div class="inrow"><input type="text" id="chatIn" placeholder="描述你想認養的犬貓"><button class="btn" id="chatSend">送出</button></div>
+      <div id="chatRes"></div>
+    </div>
+    <div class="card"><h3>圖片搜尋</h3>
+      <div class="chips" id="imgMode"></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+        <label class="btn" style="display:inline-block">上傳照片<input type="file" id="imgFile" accept="image/*" hidden></label>
+        <span class="sub">或用示範照片：</span><span class="chips" id="imgDemo"></span>
+      </div>
+      <div id="imgRes"></div>
+      <p class="tip">Demo 以照片主色判讀花色後比對；正式版改用影像特徵模型，並比對收容所建檔照片與熱區地圖目擊照片。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 申請與順位 -->
+<section class="tab" id="t-apply">
+  <div class="head"><div><h2>申請與順位</h2>
+    <p class="lead">在配對或 AI 找寵物中按「申請」。每隻犬貓有 7 天申請期，期滿依認養人分數排順位，逐一通知優先面談資格，不是先搶先贏。每人同時最多申請 3 隻。</p></div></div>
+  <div id="applyOut"></div>
+</section>
+
+<!-- 6 送養後追蹤 -->
+<section class="tab" id="t-track">
+  <div class="head"><div><h2>送養後追蹤</h2>
+    <p class="lead">完成認養後，在這裡定期回報近況、領取回報獎勵，並在需要時求助。</p></div></div>
+  <div id="trackOut"></div>
+</section>
+
+<!-- 7 知識庫 -->
+<section class="tab" id="t-kb">
+  <div class="head"><div><h2>飼養知識庫問答</h2>
+    <p class="lead">答案從整理過的知識庫（政府資料、獸醫公開衛教內容）檢索後生成，並附上資料來源。疑似急症直接建議就醫，不給居家處理建議。</p></div></div>
+  <div class="card">
+    <div class="chips" id="kbChips"></div>
+    <div class="inrow"><input type="text" id="kbIn" placeholder="輸入飼養問題"><button class="btn" id="kbAsk">提問</button></div>
+    <div id="kbOut"></div>
+  </div>
+  <p class="tip">示範知識庫：條目為 Demo 用摘要，正式版每則回答附原文連結。</p>
+</section>
+
+</main>
+<footer class="wrap">Demo 原型：犬貓為示範資料，欄位比照農業部「動物認領養」開放資料；AI 判讀於此原型中以規則模擬，正式版改接模型。</footer>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+/* ================= 共用 ================= */
+const $ = s => document.querySelector(s);
+const DISCLAIMER = '本作品提供之資訊僅供輔助參考，不能取代獸醫師之診斷、治療或專業建議。貓犬之健康與營養需求可能因個體狀況而異，如有健康疑慮或需要調整飲食與照護方式，請諮詢合格獸醫師。';
+const discHTML = () => `<div class="disclaimer"><b>健康提示｜</b>${DISCLAIMER}</div>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
+function chips(el, opts, isOn, onClick){el.innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.className='chip'+(isOn(o)?' on':'');b.textContent=o;b.onclick=()=>onClick(o);el.appendChild(b);});}
+
+const COLORS={黑:'#2B2B30',白:'#F4F1EC',橘:'#EE8A3C',灰:'#9AA0A8',虎斑:'#B07A45',三花:'#F4F1EC',黑白:'#F4F1EC',黃:'#E6C27F',棕:'#8A5A3B'};
+function petSVG(p, size=110){
+  const c=COLORS[p.color]||'#ccc', dark=p.color==='黑', eye=dark?'#F2D35B':'#1E1E1E';
+  const ear = p.sp==='貓'
+    ? `<polygon points="22,40 30,6 50,30" fill="${c}" stroke="#00000022"/><polygon points="98,40 90,6 70,30" fill="${c}" stroke="#00000022"/><polygon points="28,34 32,16 44,30" fill="#F4B4B4"/><polygon points="92,34 88,16 76,30" fill="#F4B4B4"/>`
+    : `<ellipse cx="20" cy="50" rx="13" ry="26" fill="${p.color==='黑白'?'#2B2B30':shade(c)}"/><ellipse cx="100" cy="50" rx="13" ry="26" fill="${p.color==='黑白'?'#2B2B30':shade(c)}"/>`;
+  let patch='';
+  if(p.color==='三花') patch=`<path d="M30 30 Q45 22 52 40 Q40 52 28 46Z" fill="#EE8A3C"/><path d="M90 32 Q78 24 70 40 Q82 50 92 44Z" fill="#2B2B30"/>`;
+  if(p.color==='黑白') patch=`<path d="M20 50 Q30 22 60 24 L60 50 Q40 60 24 66Z" fill="#2B2B30"/>`;
+  if(p.color==='虎斑') patch=`<path d="M50 26 L54 40 M60 24 L60 40 M70 26 L66 40" stroke="#6E4524" stroke-width="4" stroke-linecap="round"/>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="34" ry="5" fill="#00000014"/>${ear}
+    <circle cx="60" cy="64" r="40" fill="${c}" stroke="#00000018"/>${patch}
+    <circle cx="45" cy="60" r="5.5" fill="${eye}"/><circle cx="75" cy="60" r="5.5" fill="${eye}"/>
+    <ellipse cx="60" cy="80" rx="15" ry="11" fill="${dark?'#55555c':'#FFFFFFAA'}"/><path d="M56 75 L64 75 L60 80Z" fill="#E58C8C"/>
+    <path d="M52 84 Q56 88 60 84 Q64 88 68 84" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+}
+function shade(hex){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.round(v*.8));return '#'+[f(n>>16),f((n>>8)&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+
+/* ================= 示範犬貓 ================= */
+// needs: company=需要大量陪伴（每天在家需 4 小時以上）、noKids=怕吵不適合幼童、noPets=不適合與其他寵物同住、yard=需要活動空間
+const PETS=[
+ {id:1,name:'雪球',sp:'貓',color:'白',age:'幼年',city:'新北市',traits:['安靜','親人'],size:'小型',score:96,days:25,needs:[],vec:[-.6,.5,-.3,-.5,0]},
+ {id:2,name:'橘子',sp:'貓',color:'橘',age:'幼年',city:'臺北市',traits:['親人','活潑'],size:'小型',score:90,days:12,needs:['company'],vec:[.7,.7,.3,.2,.8]},
+ {id:3,name:'奶茶',sp:'貓',color:'黃',age:'老年',city:'臺中市',traits:['親人','安靜'],size:'小型',score:61,days:410,needs:[],vec:[-.8,.6,-.5,null,.2]},
+ {id:4,name:'墨墨',sp:'貓',color:'黑',age:'成年',city:'新北市',traits:['獨立','安靜'],size:'小型',score:75,days:205,needs:[],vec:[-.6,-.8,-.2,-.6,-.8]},
+ {id:5,name:'小虎',sp:'貓',color:'虎斑',age:'成年',city:'臺北市',traits:['活潑'],size:'小型',score:82,days:40,needs:[],vec:[.8,0,.5,.3,.2]},
+ {id:6,name:'三三',sp:'貓',color:'三花',age:'成年',city:'桃園市',traits:['安靜','怕吵'],size:'小型',score:70,days:88,needs:['noKids'],vec:[-.7,0,-.9,-.6,-.2]},
+ {id:7,name:'阿福',sp:'犬',color:'黃',age:'成年',city:'臺北市',traits:['親人','活潑'],size:'中型',score:88,days:30,needs:['company','yard'],vec:[.8,.6,.6,.9,.8]},
+ {id:8,name:'小黑',sp:'犬',color:'黑',age:'老年',city:'新北市',traits:['安靜','親人'],size:'中型',score:58,days:520,needs:[],vec:[-.7,.4,-.2,-.3,.1]},
+ {id:9,name:'Lucky',sp:'犬',color:'黑白',age:'幼年',city:'臺中市',traits:['活潑'],size:'小型',score:92,days:9,needs:['company'],vec:[.9,.5,.7,.8,.9]},
+ {id:10,name:'豆豆',sp:'犬',color:'棕',age:'成年',city:'臺北市',traits:['親人'],size:'小型',score:80,days:60,needs:[],vec:[.2,.6,.3,.4,.3]},
+ {id:11,name:'灰灰',sp:'貓',color:'灰',age:'中年',city:'臺北市',traits:['安靜'],size:'小型',score:73,days:150,needs:[],vec:[-.7,-.2,-.4,-.7,-.4]},
+ {id:12,name:'牛奶',sp:'貓',color:'白',age:'成年',city:'新北市',traits:['親人','活潑'],size:'小型',score:85,days:33,needs:['noPets'],vec:[.5,.6,.2,0,.3]},
+];
+/* ===== 個性合拍度：概念取自 receipt 專案（雙極特徵向量 + 加權餘弦 + 可拆解原因） ===== */
+// 每把尺 -1 ↔ +1；人與牠用同一組尺。人＝問卷與生活節奏，牠＝收容所行為觀察紀錄經 AI 轉換
+const TRAITS=[
+ {id:'energy',name:'安靜 ↔ 活潑',ends:['安靜','活潑'],w:1},
+ {id:'social',name:'獨立 ↔ 黏人',ends:['獨立','黏人'],w:1},
+ {id:'noise', name:'喜靜 ↔ 不怕熱鬧',ends:['喜靜','不怕熱鬧'],w:1},
+ {id:'out',   name:'宅在家 ↔ 愛出門',ends:['宅在家','愛出門'],w:1},
+ {id:'time',  name:'自己待得住 ↔ 需要陪伴',ends:['待得住','要陪伴'],w:1.2},
+];
+const SIM={shrink:.25,minShared:3};
+function similarity(a,b){ // 回傳 -1..+1 與每把尺的貢獻；任一邊缺資料的尺略過不扣分
+  if(!a||!b) return null;
+  const sh=TRAITS.map((t,i)=>i).filter(i=>a[i]!=null&&b[i]!=null);
+  if(sh.length<SIM.minShared) return null;
+  const norm=v=>Math.sqrt(sh.reduce((s,i)=>s+TRAITS[i].w*v[i]**2,0));
+  const den=norm(a)*norm(b)+SIM.shrink;
+  const parts=TRAITS.map((t,i)=>sh.includes(i)?t.w*a[i]*b[i]/den:null);
+  return {score:parts.reduce((s,x)=>s+(x||0),0),parts};
+}
+function fitPct(p){const r=similarity(S.me,p.vec);return r?Math.max(0,Math.round(r.score*100)):0;}
+function endOf(t,v){return Math.abs(v)<.25?null:t.ends[v>0?1:0];}
+function fitWhy(vecA,vecB,{you='你',it='牠'}={}){
+  const r=similarity(vecA,vecB); if(!r) return {good:[],bad:[]};
+  const idx=TRAITS.map((t,i)=>i).filter(i=>r.parts[i]!=null);
+  const good=idx.filter(i=>r.parts[i]>.04&&endOf(TRAITS[i],vecB[i])&&endOf(TRAITS[i],vecA[i])).sort((x,y)=>r.parts[y]-r.parts[x]).slice(0,2).map(i=>`都偏${endOf(TRAITS[i],vecB[i])}`);
+  const bad=idx.filter(i=>r.parts[i]<-.04).sort((x,y)=>r.parts[x]-r.parts[y]).slice(0,1).map(i=>`${it}${endOf(TRAITS[i],vecB[i])||'中間'}、${you}偏${endOf(TRAITS[i],vecA[i])||'中間'}`);
+  return {good,bad};
+}
+function rulersHTML(a,b){
+  const r=similarity(a,b);
+  return `<div class="legend"><span><i style="background:#3c4a63"></i>你</span><span><i style="background:#e8891c"></i>牠</span><span>兩點越近越合拍</span></div><div class="rulers">`+
+   TRAITS.map((t,i)=>{const x=a[i],y=b[i];
+     if(x==null||y==null) return `<div class="ruler"><span>${t.ends[0]}</span><div class="ln">${x!=null?`<i class="h" style="left:${(x+1)*50}%"></i>`:''}${y!=null?`<i class="p" style="left:${(y+1)*50}%"></i>`:''}</div><span>${t.ends[1]}</span><b class="na">資料不足<br>略過</b></div>`;
+     const L=Math.min(x,y),R=Math.max(x,y),d=R-L;
+     return `<div class="ruler"><span>${t.ends[0]}</span><div class="ln"><em style="left:${(L+1)*50}%;width:${d*50}%"></em><i class="h" style="left:${(x+1)*50}%"></i><i class="p" style="left:${(y+1)*50}%"></i></div><span>${t.ends[1]}</span><b class="${r.parts[i]>=0?'ok':'no'}">${r.parts[i]>=0?'+':''}${Math.round(r.parts[i]*100)}%</b></div>`;}).join('')+
+   `</div><div class="note ok" style="margin-top:14px">合拍度 <b>${r?Math.round(r.score*100):'—'}%</b> ＝ 每把尺的貢獻加總（同方向加分、反方向扣分）。所以每個推薦都能說出「為什麼合」。</div>`;
+}
+const LONG=180; const isLong=p=>p.days>=LONG;
+const byId=id=>PETS.find(p=>p.id===id);
+
+/* ================= 狀態 ================= */
+const S={
+  reg:'有', health:'部分', healthScanned:false, quiz:{}, volHours:8, courses:1, ins:'無', longCare:false,
+  cost:{sp:'貓',size:'小型',age:'幼年',city:'臺北市',done:false},
+  commit:{},
+  pref:{
+    sp:{must:true, v:['貓']}, age:{must:false,v:['幼年']}, color:{must:false,v:['白','橘']},
+    trait:{must:false,v:[]}, size:{must:false,v:[]}
+  },
+  life:{space:'公寓',hours:'4–8 小時',kids:'沒有',pets:'沒有'},
+  me:[-.5,.5,-.5,-.5,0],
+  liked:[], skipped:[],
+  apps:[], adopted:null, rewards:0, reportBonus:0, chatCond:{}, imgMode:'找相似的來認養'
+};
+
+/* ================= 1. 評估 ================= */
+const QUIZ=[
+ {q:'犬貓應多久施打一次狂犬病疫苗？',o:['每年一次','一輩子一次','生病才打'],a:0},
+ {q:'貓咪可以把牛奶當飲水嗎？',o:['可以，越多越好','多數成貓乳糖不耐，給乾淨飲水','只能喝冰牛奶'],a:1},
+ {q:'認養後遇到搬家無法飼養，應該怎麼做？',o:['放到公園','先求助收容所或尋找送養','關在家裡'],a:1},
+ {q:'哪一種食物對犬貓有毒、誤食應就醫？',o:['巧克力','煮熟的南瓜','寵物乾糧'],a:0},
+ {q:'認養後依法需要辦理什麼？',o:['不用辦','寵物登記（植入晶片）','只需拍照'],a:1},
+];
+function quizScore(){return Object.entries(S.quiz).filter(([i,v])=>QUIZ[i].a===v).length*20;}
+function parts(){
+  const health={完整:15,部分:8,無:0}[S.health];
+  return [
+    {k:'寵物登記',sub:'政府寵物登記資料查詢',v:S.reg==='有'?10:0,max:10},
+    {k:'寵物健檢紀錄本',sub:'拍照上傳，AI 辨識疫苗與健檢紀錄',v:health,max:15},
+    {k:'飼養知識測驗',sub:Object.keys(S.quiz).length?`測驗 ${quizScore()} 分 × 0.25`:'尚未作答',v:Math.round(quizScore()*0.25),max:25},
+    {k:'志工活動',sub:`累計 ${S.volHours} 小時，每 4 小時 2 分`,v:Math.min(20,Math.floor(S.volHours/4)*2),max:20},
+    {k:'政府課程',sub:`完成 ${S.courses} 門，每門 5 分`,v:Math.min(15,S.courses*5),max:15},
+    {k:'寵物保險',sub:'保險公司提供（經飼主授權）',v:S.ins==='有'?15:0,max:15},
+  ];
+}
+function bonus(){return (S.longCare?5:0)+Math.min(5,S.reportBonus);}
+function total(){return Math.min(100,parts().reduce((a,p)=>a+p.v,0)+bonus());}
+function eligible(){return S.cost.done && COMMITS.every((_,i)=>S.commit[i]);}
+
+function renderEval(){
+  const P=parts(); const box=$('#scoreItems'); box.innerHTML='';
+  P.forEach((p,i)=>{
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<div class="row-top"><div><b>${p.k}</b><div class="sub">${p.sub}</div></div><span>${p.v} / ${p.max}</span></div><div class="bar"><div style="width:${p.v/p.max*100}%"></div></div><div class="ctl"></div>`;
+    const c=r.querySelector('.ctl');
+    if(i===0){chips(c,['有','無'],o=>S.reg===o,o=>{S.reg=o;update();}); c.firstChild.textContent='已查到登記紀錄'; c.lastChild.textContent='查無紀錄';}
+    if(i===1){const d=document.createElement('div');d.className='chips';c.appendChild(d);
+      chips(d,['完整','部分','無'],o=>S.health===o,o=>{S.health=o;update();});
+      const up=document.createElement('label');up.className='chip';up.style.fontWeight='900';up.innerHTML='拍照上傳紀錄本<input type="file" accept="image/*" hidden>';
+      up.querySelector('input').onchange=()=>scanHealth(); d.appendChild(up);
+      const demo=document.createElement('button');demo.className='chip';demo.textContent='用示範照片辨識';demo.onclick=scanHealth;d.appendChild(demo);
+      if(S.healthScanned){const n=document.createElement('div');n.className='note ok';n.innerHTML='✦ AI 辨識結果（請確認）：狂犬病疫苗 2026/03/12、三合一疫苗 2026/05/02、體內外驅蟲 2026/10/20 → 疫苗時程完整';c.appendChild(n);}
+    }
+    if(i===2){const b=document.createElement('button');b.className='chip';b.style.fontWeight='900';b.textContent='前往測驗';b.onclick=()=>$('#quizCard').scrollIntoView({behavior:'smooth'});c.appendChild(b);}
+    if(i===3){c.innerHTML=`<div class="inrow" style="margin:0;max-width:300px"><input type="number" min="0" step="1" value="${S.volHours}"><span class="sub" style="align-self:center">小時</span></div>`;
+      c.querySelector('input').oninput=e=>{S.volHours=Math.max(0,+e.target.value||0);update(false);};}
+    if(i===4){chips(c,['0','1','2','3'],o=>S.courses===+o,o=>{S.courses=+o;update();});}
+    if(i===5){chips(c,['有','無'],o=>S.ins===o,o=>{S.ins=o;update();}); c.firstChild.textContent='曾為寵物投保'; c.lastChild.textContent='無';}
+    box.appendChild(r);
+  });
+  const b=document.createElement('div');b.className='row';
+  b.innerHTML=`<div class="row-top"><div><b>加扣分</b><div class="sub">照顧長期待認養犬貓 +5；按時回報每次 +1（上限 +5）；多次放棄面談、棄養或拒絕追蹤扣分</div></div><span>${bonus()>=0?'+':''}${bonus()}</span></div>`;
+  const l=document.createElement('label');l.className='ck';l.innerHTML=`<input type="checkbox" ${S.longCare?'checked':''}> 我曾照顧長期待認養犬貓（收容所紀錄）`;
+  l.querySelector('input').onchange=e=>{S.longCare=e.target.checked;update();};b.appendChild(l);box.appendChild(b);
+  renderRing();
+}
+function renderRing(){
+  const t=total(); $('#ringNum').textContent=t; $('#hdrScore').textContent=t;
+  $('#ringArc').setAttribute('stroke-dashoffset',540-540*t/100);
+  const base=parts().reduce((a,p)=>a+p.v,0);
+  $('#ringSub').textContent=`基本分 ${base}・加扣分 +${bonus()}`;
+  const gaps=parts().map(p=>({k:p.k,g:p.max-p.v})).filter(x=>x.g>0).sort((a,b)=>b.g-a.g).slice(0,2);
+  $('#nextStep').innerHTML = gaps.length? `<b>補強路徑：</b>分數不是門檻。${gaps.map(x=>`完成「${x.k}」最多再 +${x.g}`).join('；')}。` : '<b>太棒了！</b>每一項都已完成。';
+}
+function scanHealth(){S.healthScanned=true;S.health='完整';toast('✦ AI 已辨識健檢紀錄，請確認內容');update();}
+function renderQuiz(){
+  const box=$('#quiz');box.innerHTML='';
+  QUIZ.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<p>${i+1}. ${q.q}</p><div class="chips"></div>`;
+    const c=d.querySelector('.chips');
+    q.o.forEach((o,j)=>{const b=document.createElement('button');b.className='chip';b.textContent=o;
+      if(S.quiz[i]!==undefined){b.disabled=true; if(j===q.a) b.classList.add('right'); else if(j===S.quiz[i]) b.classList.add('wrong'); b.disabled=false; b.style.pointerEvents='none';}
+      b.onclick=()=>{S.quiz[i]=j;renderQuiz();update();};c.appendChild(b);});
+    box.appendChild(d);});
+  if(Object.keys(S.quiz).length){const r=document.createElement('button');r.className='btn ghost sm';r.textContent='重新作答';r.onclick=()=>{S.quiz={};renderQuiz();update();};box.appendChild(r);}
+}
+const COMMITS=['終養不棄養','按時結紮與施打疫苗','辦理寵物登記','配合送養後定期回報','遇到變故先求助，不棄養'];
+function renderCommit(){
+  const box=$('#commit');box.innerHTML='';
+  COMMITS.forEach((c,i)=>{const l=document.createElement('label');l.className='ck';l.innerHTML=`<input type="checkbox" ${S.commit[i]?'checked':''}> ${c}`;
+    l.querySelector('input').onchange=e=>{S.commit[i]=e.target.checked;renderEligible();};box.appendChild(l);});
+  renderEligible();
+}
+function renderEligible(){
+  const ok=eligible();
+  $('#eligible').innerHTML = ok? '<div class="note ok"><b>已具備申請資格</b>：完成成本試算並簽署承諾書，可以開始申請。</div>'
+   : `<div class="note">申請資格：${S.cost.done?'✔':'✘'} 完成成本試算　${COMMITS.every((_,i)=>S.commit[i])?'✔':'✘'} 簽署全部承諾</div>`;
+}
+function renderCost(){
+  const C=S.cost;
+  document.querySelectorAll('[data-cost]').forEach(el=>{
+    const k=el.dataset.cost, opts={sp:['貓','犬'],size:['小型','中型','大型'],age:['幼年','成年','老年'],city:['臺北市','新北市','臺中市','其他縣市']}[k];
+    chips(el,opts,o=>C[k]===o,o=>{C[k]=o;renderCost();});
+    if(k==='size' && C.sp==='貓') el.querySelectorAll('button').forEach(b=>b.disabled=true);
+  });
+}
+function calcCost(){
+  const C=S.cost;
+  const base=C.sp==='貓'?2500:{小型:3000,中型:4000,大型:5500}[C.size];
+  const am={幼年:1.1,成年:1,老年:1.4}[C.age], cm={臺北市:1.15,新北市:1.05,臺中市:1,其他縣市:.95}[C.city];
+  const monthly=Math.round(base*am*cm/100)*100;
+  const yearly=monthly*12+(C.age==='老年'?9000:4000);
+  const life=C.sp==='貓'?15:{小型:15,中型:13,大型:11}[C.size];
+  const remain=C.age==='幼年'?life:C.age==='成年'?life-4:5;
+  const total=yearly*remain;
+  const bud=+$('#budget').value||0, r=bud/monthly;
+  const light=r>=1.2?['g','可負擔']:r>=.9?['y','偏緊']:['r','建議再評估'];
+  const save=Math.round(monthly*.2/100)*100;
+  C.done=true;
+  $('#costOut').innerHTML=`<div class="kv"><div><b>${monthly.toLocaleString()}</b><span>每月預估（元）</span></div><div><b>${yearly.toLocaleString()}</b><span>每年預估（含疫苗健檢）</span></div><div><b>${(total/10000).toFixed(1)} 萬</b><span>未來約 ${remain} 年總花費</span></div></div>
+   <div class="note" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">對照你的預算：<span class="light ${light[0]}">${light[1]}</span>建議寵物儲蓄險每月存 <b>${save.toLocaleString()} 元</b>，作為生病或變故的預備金。</div>`;
+  renderEligible();
+}
+
+/* ================= 2. 問卷 ================= */
+const PREF_DEF=[
+ {k:'sp',t:'犬／貓',o:['犬','貓']},
+ {k:'age',t:'年紀',o:['幼年','成年','中年','老年']},
+ {k:'color',t:'花色',o:['黑','白','橘','灰','虎斑','三花','黑白','黃','棕']},
+ {k:'trait',t:'個性',o:['安靜','親人','活潑','獨立']},
+ {k:'size',t:'體型',o:['小型','中型','大型']},
+];
+const LIFE_DEF=[
+ {k:'space',t:'居住空間',o:['套房','公寓','有院子']},
+ {k:'hours',t:'每天在家時間',o:['少於 4 小時','4–8 小時','8 小時以上']},
+ {k:'kids',t:'家中有幼童',o:['有','沒有']},
+ {k:'pets',t:'家中有其他寵物',o:['有','沒有']},
+];
+function renderPref(){
+  const box=$('#prefGroups');box.innerHTML='';
+  PREF_DEF.forEach(g=>{const P=S.pref[g.k];const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<div class="row-top"><b>${g.t}</b><div class="seg"><button class="${P.must?'on':''}">一定要</button><button class="${P.must?'':'on'}">偏好</button></div></div><div class="chips" style="margin-top:10px"></div>`;
+    const [m,p]=r.querySelectorAll('.seg button');m.onclick=()=>{P.must=true;renderPref();};p.onclick=()=>{P.must=false;renderPref();};
+    chips(r.querySelector('.chips'),g.o,o=>P.v.includes(o),o=>{P.v=P.v.includes(o)?P.v.filter(x=>x!==o):[...P.v,o];renderPref();});
+    box.appendChild(r);});
+  const lb=$('#lifeGroups');lb.innerHTML='';
+  LIFE_DEF.forEach(g=>{const d=document.createElement('div');d.innerHTML=`<h4>${g.t}</h4><div class="chips"></div>`;
+    chips(d.querySelector('.chips'),g.o,o=>S.life[g.k]===o,o=>{S.life[g.k]=o;renderPref();});lb.appendChild(d);});
+  const rh=$('#rhythm');rh.innerHTML='';
+  const STEP=[-1,-.5,0,.5,1];
+  TRAITS.forEach((t,i)=>{const d=document.createElement('div');d.className='life5';
+    d.innerHTML=`<span>${t.ends[0]}</span><div class="dots">${STEP.map(v=>`<button class="${Math.abs(S.me[i]-v)<.01?'on':''}" title="${v}"></button>`).join('')}</div><span>${t.ends[1]}</span>`;
+    d.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{S.me[i]=STEP[j];renderPref();});rh.appendChild(d);});
+  const R=computeMatch();
+  $('#prefSummary').textContent=`目前：推薦 ${R.main.length} 隻・長期待認養專區 ${R.reserve.length} 隻・你可能也會喜歡 ${R.also.length} 隻・因條件未推薦 ${R.hidden} 隻`;
+  $('#goMatch').textContent=`看配對結果（${R.main.length+R.reserve.length} 隻）`;
+}
+
+/* ================= 配對邏輯 ================= */
+const fieldOf={sp:'sp',age:'age',color:'color',trait:'traits',size:'size'};
+function hasVal(p,k,v){const f=p[fieldOf[k]];return Array.isArray(f)?f.includes(v):f===v;}
+function passMust(p){return Object.entries(S.pref).every(([k,P])=>!P.must||!P.v.length||P.v.some(v=>hasVal(p,k,v)));}
+function compat(p){ // 雙向：犬貓適不適合這個家
+  const L=S.life, why=[];
+  if(p.needs.includes('company')&&L.hours==='少於 4 小時') why.push('需要大量陪伴，每天在家少於 4 小時不適合');
+  if(p.needs.includes('noKids')&&L.kids==='有') why.push('怕吵，不推薦給有幼童的家');
+  if(p.needs.includes('noPets')&&L.pets==='有') why.push('不習慣與其他寵物同住');
+  if(p.needs.includes('yard')&&L.space==='套房') why.push('需要活動空間，套房較不適合');
+  return why;
+}
+function matchPct(p){
+  const groups=Object.entries(S.pref).filter(([k,P])=>!P.must&&P.v.length);
+  if(!groups.length) return 100;
+  const hit=groups.filter(([k,P])=>P.v.some(v=>hasVal(p,k,v))).length;
+  return Math.round(hit/groups.length*100);
+}
+function likeBoost(p){return S.liked.reduce((a,id)=>{const q=byId(id);if(!q||q.id===p.id)return a;return a+(q.color===p.color?6:0)+(q.traits.some(t=>p.traits.includes(t))?4:0);},0);}
+function rank(p){return p.score*.3+matchPct(p)*.3+fitPct(p)*.4+likeBoost(p);}
+function reasonFor(p){
+  const L=S.life,r=[];
+  const fw=fitWhy(S.me,p.vec).good; if(fw.length) r.push(`個性合拍 ${fitPct(p)}%：你們${fw.join('、')}`);
+  if(p.traits.includes('安靜')&&L.kids==='沒有') r.push('牠個性安靜，適合沒有幼童的安穩環境');
+  if(p.traits.includes('親人')) r.push('牠親人好相處');
+  if(p.traits.includes('獨立')&&L.hours!=='8 小時以上') r.push('牠獨立，白天上班時也能自己待著');
+  if(!p.needs.includes('company')&&L.hours==='4–8 小時') r.push('不需要長時間陪伴，符合每天在家 4–8 小時的你');
+  if(isLong(p)) r.push(`牠在收容所已等了 ${p.days} 天`);
+  return (r.slice(0,2).join('；')||'與你的生活條件相容')+'。';
+}
+function computeMatch(){
+  const pool=PETS.filter(p=>!S.skipped.includes(p.id));
+  const fit=pool.filter(p=>passMust(p)&&!compat(p).length);
+  const main=fit.filter(p=>matchPct(p)>=50).sort((a,b)=>rank(b)-rank(a));
+  // 長期待認養保留：每 10 隻推薦至少 2 隻
+  const need=Math.max(2,Math.ceil((main.length+2)/10)*2);
+  const longIn=main.filter(isLong).length;
+  const reserve=fit.filter(p=>isLong(p)&&!main.includes(p)).sort((a,b)=>b.days-a.days).slice(0,Math.max(0,need-longIn));
+  const also=fit.filter(p=>!main.includes(p)&&!reserve.includes(p)).sort((a,b)=>fitPct(b)-fitPct(a)).slice(0,2);
+  const hidden=pool.length-main.length-reserve.length-also.length;
+  return {main,reserve,also,hidden,excluded:pool.filter(p=>!fit.includes(p))};
+}
+function petCard(p,kind){
+  const d=document.createElement('div');d.className='pet'+(S.liked.includes(p.id)?' liked':'');
+  const badge=kind==='reserve'||(isLong(p)&&kind!=='also')?'<span class="badge">長期待認養專區</span>':kind==='also'?'<span class="badge like">你可能也會喜歡</span>':'';
+  d.innerHTML=`${badge}<div class="pic">${petSVG(p)}</div><div class="body">
+    <div class="nm"><b>${p.name}</b><span>${p.sp}・${p.color}・${p.age}・${p.city}</span></div>
+    <div class="stats"><div><b>${p.score}</b><span>犬貓分數</span></div><div><b>${matchPct(p)}%</b><span>期望符合度</span></div><div><b>${p.days}</b><span>收容天數</span></div></div>
+    <div class="fit">個性合拍 ${fitPct(p)}%<div class="fb"><div style="width:${fitPct(p)}%"></div></div></div>
+    <div class="fit-why">${(w=>w.good.length?'你們'+w.good.join('、'):w.bad.length?w.bad[0]:'')(fitWhy(S.me,p.vec))}</div>
+    <div class="tags">${p.traits.map(t=>`<span>${t}</span>`).join('')}</div>
+    ${kind==='also'||kind==='reserve'?`<div class="reason">✦ ${reasonFor(p)}</div>`:''}
+    <div class="acts"><button class="btn ghost" data-a="view">看檔案</button><button class="btn ghost" data-a="like">${S.liked.includes(p.id)?'已喜歡':'喜歡'}</button><button class="btn ghost" data-a="skip">略過</button></div>
+    <button class="btn apply" data-a="apply">申請</button></div>`;
+  d.querySelector('[data-a=view]').onclick=()=>showPet(p);
+  d.querySelector('[data-a=like]').onclick=()=>{S.liked=S.liked.includes(p.id)?S.liked.filter(x=>x!==p.id):[...S.liked,p.id];toast('已記錄喜好，相似花色與個性會往前排');renderMatch();};
+  d.querySelector('[data-a=skip]').onclick=()=>{S.skipped.push(p.id);toast(`已略過 ${p.name}`);renderMatch();};
+  d.querySelector('[data-a=apply]').onclick=()=>applyFor(p);
+  return d;
+}
+function renderMatch(){
+  const R=computeMatch(), box=$('#matchOut');box.innerHTML='';
+  const sec=(t,small,list,kind)=>{if(!list.length)return;const h=document.createElement('div');h.className='section-t';h.innerHTML=`${t}<small>${small}</small>`;box.appendChild(h);
+    const g=document.createElement('div');g.className='pets';list.forEach(p=>g.appendChild(petCard(p,kind)));box.appendChild(g);};
+  if(!R.main.length&&!R.reserve.length&&!R.also.length) box.innerHTML='<div class="card empty">目前條件下沒有符合的犬貓。<a data-go="pref">放寬問卷條件</a></div>';
+  sec('推薦給你',`依排序分數，共 ${R.main.length} 隻`,R.main,'main');
+  sec('長期待認養專區','推薦名單每 10 隻至少保留 2 隻',R.reserve,'reserve');
+  sec('你可能也會喜歡','條件不完全符合，但彼此適合',R.also,'also');
+  if(R.excluded.length){const n=document.createElement('div');n.className='note';
+    n.innerHTML='<b>雙向檢查・未推薦原因（示範）：</b>'+R.excluded.slice(0,6).map(p=>`${p.name}（${compat(p)[0]||'不符合「一定要」條件'}）`).join('、');box.appendChild(n);}
+  if(S.skipped.length){const b=document.createElement('button');b.className='btn ghost sm';b.style.marginTop='12px';b.textContent=`復原已略過的 ${S.skipped.length} 隻`;b.onclick=()=>{S.skipped=[];renderMatch();};box.appendChild(b);}
+  bindGo(box);
+  renderPush();
+}
+
+function showPet(p){
+  const need=p.needs.length?p.needs.map(n=>({company:'需要大量陪伴',noKids:'怕吵，不適合幼童',noPets:'不適合與其他寵物同住',yard:'需要活動空間'})[n]).join('、'):'一般家庭皆可';
+  $('#modalBox').innerHTML=`<div style="display:flex;gap:16px;align-items:center"><div style="background:var(--brand-soft);border-radius:16px;padding:6px">${petSVG(p,90)}</div>
+    <div><h3 style="margin:0">${p.name}</h3><div class="sub">${p.sp}・${p.color}・${p.age}・${p.size}・${p.city}・收容 ${p.days} 天</div><div class="sub">個性：${p.traits.join('、')}｜適合的家：${need}</div></div></div>
+    <h4 style="margin-top:18px">✦ 你和${p.name}的個性尺</h4>${rulersHTML(S.me,p.vec)}
+    <p class="tip">牠的位置由 AI 讀取收容所行為觀察紀錄轉換（示範資料）；你的位置來自偏好問卷的「生活節奏」。</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="mClose">關閉</button><button class="btn" id="mApply">申請</button></div>`;
+  $('#modal').classList.add('on');
+  $('#mClose').onclick=()=>$('#modal').classList.remove('on');
+  $('#mApply').onclick=()=>{$('#modal').classList.remove('on');applyFor(p);};
+}
+// 收容所端：示範認養人（已同意被推薦）
+const ADOPTERS=[
+ {name:'王○○',score:52,vec:[.7,.6,.6,.8,.7],note:'有院子・常在家'},
+ {name:'陳○○',score:34,vec:[-.7,.3,-.6,-.6,0],note:'套房・上班族'},
+ {name:'林○○',score:71,vec:[-.3,-.6,-.2,-.4,-.7],note:'工時長・喜歡獨立的貓'},
+ {name:'張○○',score:45,vec:[.4,.7,.5,.2,.6],note:'家有幼童・假日在家'},
+ {name:'黃○○',score:29,vec:[-.6,.6,-.4,-.7,.3],note:'退休・安靜'},
+];
+function renderPush(){
+  const box=$('#pushOut'); if(!box) return;
+  const pool=PETS.filter(p=>!compat(p).length&&passMust(p));
+  const top=[...pool].sort((a,b)=>fitPct(b)-fitPct(a))[0];
+  if(!S.pushPet||!byId(S.pushPet)) S.pushPet=(top||PETS[0]).id;
+  const pet=byId(S.pushPet);
+  const cands=[...ADOPTERS,{name:'你',score:total(),vec:S.me,note:'目前的你',me:true}].map(a=>({...a,fit:Math.max(0,Math.round((similarity(a.vec,pet.vec)||{score:0}).score*100))})).sort((x,y)=>y.fit-x.fit);
+  const why=v=>{const w=fitWhy(v,pet.vec,{you:'他'});return w.good.length?'都偏'+w.good.map(x=>x.replace('都偏','')).join('、'):w.bad[0]||'';};
+  box.innerHTML=`<div class="section-t">✦ 雙向推播<small>同一個合拍度，同時推給兩邊</small></div>
+  <div class="two-push">
+    <div class="card"><h3>認養人收到</h3>
+      ${top?`<div class="push"><div class="ic h">🔔</div><div><b>新進犬貓「${top.name}」和你 ${fitPct(top)}% 合拍</b><div class="sub">${(w=>w.good.length?'你們'+w.good.join('、'):'')(fitWhy(S.me,top.vec))}。要看看牠嗎？</div><button class="btn sm" style="margin-top:8px" data-pv="${top.id}">看牠的個性尺</button></div></div>`:''}
+      <div class="push"><div class="ic h">💬</div><div><b>不是只有照片</b><div class="sub">每則推播都附上「為什麼合」，避免只憑外表衝動認養。</div></div></div>
+    </div>
+    <div class="card"><h3>收容所收到 <span class="sub">— 誰最適合這隻？</span></h3>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="sub">選擇犬貓</span><select id="pushSel" style="width:auto">${PETS.map(p=>`<option value="${p.id}" ${p.id===pet.id?'selected':''}>${p.name}（${p.sp}・${p.traits.join('・')}）</option>`).join('')}</select></div>
+      ${cands.map((a,i)=>`<div class="cand ${a.me?'me':''}"><span class="rk">${i+1}</span><div><b>${a.name}</b> <span class="sub">${a.note}・認養人分數 ${a.score}</span><div class="sub">${why(a.vec)}</div></div><div class="fit">${a.fit}%<div class="fb"><div style="width:${a.fit}%"></div></div></div><button class="btn sm ${i<3?'':'ghost'}" data-inv="${a.name}">推播邀請</button></div>`).join('')}
+      <p class="tip">收容所看到合拍度最高的認養人，可主動邀請他們來看「${pet.name}」；正式申請仍走 7 天申請期與順位。示範認養人皆為虛構。</p>
+    </div>
+  </div>`;
+  $('#pushSel').onchange=e=>{S.pushPet=+e.target.value;renderPush();};
+  box.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>toast(`已推播給 ${b.dataset.inv}：邀請來看看「${pet.name}」`));
+  box.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>showPet(byId(+b.dataset.pv)));
+}
+
+/* ================= 4. AI 找寵物 ================= */
+function addMsg(t,who){const m=document.createElement('div');m.className='msg '+who;m.innerHTML=t;$('#chat').appendChild(m);$('#chat').scrollTop=1e6;}
+function parseText(t){
+  const c=S.chatCond;
+  if(/貓/.test(t)) c.sp='貓'; if(/狗|犬/.test(t)) c.sp='犬';
+  Object.keys(COLORS).sort((a,b)=>b.length-a.length).forEach(k=>{if(t.includes(k+'色')||t.includes(k)&&k.length>1) c.color=k;});
+  if(/白色|白貓|白狗/.test(t)) c.color='白'; if(/橘/.test(t)) c.color='橘'; if(/黑色|黑貓|黑狗/.test(t)) c.color='黑';
+  if(/小貓|小狗|幼/.test(t)) c.age='幼年'; if(/老/.test(t)) c.age='老年'; if(/成年|大貓|大狗/.test(t)) c.age='成年';
+  ['安靜','親人','活潑','獨立'].forEach(k=>{if(t.includes(k)||(k==='親人'&&/黏人/.test(t))) c.trait=k;});
+  const city=t.match(/(台|臺)北|新北|(台|臺)中|桃園/); if(city) c.city=city[0].replace('台','臺')+'市';
+  return c;
+}
+function condText(c){const L=[];if(c.sp)L.push(c.sp);if(c.color)L.push(c.color+'色');if(c.age)L.push(c.age);if(c.trait)L.push(c.trait);if(c.city)L.push(c.city+'附近');return L.join('、')||'（尚無條件）';}
+function chatSend(text){
+  text=(text||$('#chatIn').value).trim(); if(!text) return; $('#chatIn').value='';
+  if(text==='重新開始'){S.chatCond={};$('#chat').innerHTML='';$('#chatRes').innerHTML='';addMsg(CHAT_HELLO,'ai');return;}
+  addMsg(text,'me'); const c=parseText(text);
+  const score=p=>(c.sp&&p.sp!==c.sp?-99:0)+(c.color&&p.color===c.color?3:0)+(c.age&&p.age===c.age?2:0)+(c.trait&&p.traits.includes(c.trait)?2:0)+(c.city&&p.city===c.city?1:0);
+  const res=PETS.map(p=>({p,s:score(p)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||b.p.score-a.p.score).slice(0,3);
+  if(!res.length){addMsg(`我理解的條件是：<b>${condText(c)}</b>。目前沒有找到符合的犬貓，要不要放寬一點，例如不限花色？`,'ai');$('#chatRes').innerHTML='';return;}
+  const follow=!c.trait?'要不要告訴我希望牠的個性，例如「要親人一點的」？':!c.city?'也可以告訴我地區，例如「在台北附近」。':'還想調整什麼條件都可以直接說。';
+  addMsg(`✦ 我把你的描述轉成條件：<b>${condText(c)}</b>。找到 ${res.length} 隻，排在最前面的是「${res[0].p.name}」。${follow}`,'ai');
+  const box=$('#chatRes');box.innerHTML='';
+  res.forEach(({p})=>{const why=[];if(c.color&&p.color===c.color)why.push(`${p.color}色`);if(c.age&&p.age===c.age)why.push(p.age);if(c.trait&&p.traits.includes(c.trait))why.push(`個性${c.trait}`);if(c.city&&p.city===c.city)why.push(`在${p.city}`);
+    const m=document.createElement('div');m.className='mini';m.innerHTML=`<div class="pic">${petSVG(p,52)}</div><div><b>${p.name}</b>　<span class="sub">${p.sp}・${p.color}・${p.age}・${p.city}</span><div class="sub">推薦理由：符合 ${why.join('、')||'部分條件'}${isLong(p)?`；已收容 ${p.days} 天`:''}</div></div><button class="btn sm">申請</button>`;
+    m.querySelector('button').onclick=()=>applyFor(p);box.appendChild(m);});
+}
+const CHAT_HELLO='想找什麼樣的犬貓呢？例如「我要一隻白色的小貓」，之後可以接著說「要親人一點的」「在台北附近」。';
+function nearestColor(r,g,b){let best='白',d=1e9;Object.entries(COLORS).forEach(([k,h])=>{if(k==='三花'||k==='黑白')return;const n=parseInt(h.slice(1),16),dd=(r-(n>>16))**2+(g-((n>>8)&255))**2+(b-(n&255))**2;if(dd<d){d=dd;best=k;}});return best;}
+function imgSearch(color,src){
+  const box=$('#imgRes'); const lost=S.imgMode==='走失協尋';
+  const hits=PETS.filter(p=>p.color===color||(color==='白'&&(p.color==='黑白'||p.color==='三花'))).slice(0,3);
+  box.innerHTML=`<div class="note">${src?`<img src="${src}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:10px">`:''}✦ 判讀主色：<b>${color}色</b>　${lost?'比對收容所建檔與熱區地圖目擊照片':'找外觀相似、可認養的犬貓'}</div>`;
+  if(!hits.length){box.innerHTML+='<p class="tip">沒有找到相似的犬貓。</p>';return;}
+  hits.forEach((p,i)=>{const m=document.createElement('div');m.className='mini';
+    const sim=92-i*9;
+    m.innerHTML=`<div class="pic">${petSVG(p,52)}</div><div><b>${p.name}</b>　<span class="sub">相似度 ${sim}%</span><div class="sub">${lost?`${['收容所建檔','民眾目擊回報','收容所建檔'][i]}・${p.city}${['','・3 天前','・12 天前'][i]}`:`${p.sp}・${p.age}・${p.city}`}</div></div>${lost?'<button class="btn sm ghost">聯絡收容所</button>':'<button class="btn sm">申請</button>'}`;
+    m.querySelector('button').onclick=lost?()=>toast('已通知收容所（示範）'):()=>applyFor(p);box.appendChild(m);});
+  if(lost) box.innerHTML+='<p class="tip">相似結果僅供參考，請由飼主與收容所人員確認是否為同一隻。</p>';
+}
+
+/* ================= 5. 申請與順位 ================= */
+const NAMES=['王○○','陳○○','林○○','張○○','黃○○'];
+function applyFor(p){
+  if(!eligible()){toast('請先完成成本試算並簽署承諾書');go('eval');setTimeout(()=>$('#commit').scrollIntoView({behavior:'smooth'}),150);return;}
+  if(S.apps.some(a=>a.pid===p.id&&a.st!=='closed')){toast(`已經申請過 ${p.name}`);go('apply');return;}
+  if(S.apps.filter(a=>!['closed','adopted'].includes(a.st)).length>=3){toast('每人同時最多申請 3 隻');return;}
+  const n=1+(p.id%3)+(isLong(p)?0:1);
+  const others=Array.from({length:n},(_,i)=>({name:NAMES[(p.id+i)%5],score:[34,52,18,71,45,29][(p.id*3+i)%6]}));
+  S.apps.push({pid:p.id,day:0,st:'open',others,out:[]});
+  toast(`已申請 ${p.name}，進入 7 天申請期`);go('apply');
+}
+function queueOf(a){return [...a.others.filter(o=>!a.out.includes(o.name)),{name:'你',score:total(),me:true}].sort((x,y)=>y.score-x.score);}
+function renderApply(){
+  const box=$('#applyOut');box.innerHTML='';
+  if(!S.apps.length){box.innerHTML='<div class="card empty">還沒有申請。<a data-go="match">前往雙向配對</a></div>';bindGo(box);return;}
+  S.apps.forEach((a,idx)=>{
+    const p=byId(a.pid), q=queueOf(a), my=q.findIndex(x=>x.me)+1;
+    const stepIdx={open:0,ranked:1,offer:2,interview:3,adopted:4,closed:4}[a.st];
+    const steps=['申請期 7 天','排順位','48 小時回覆','面談','完成'].map((s,i)=>`<span class="${i<stepIdx?'done':i===stepIdx?'now':''}">${s}</span>`).join('');
+    const queue=a.st==='open'?`<span>申請中 ${q.length} 人・期滿後依分數排序</span>`:[...q.map((x,i)=>`<span class="${x.me?'me':''}">${i+1}. ${x.name} ${x.score}</span>`),...a.out.map(n=>`<span class="out">${n}</span>`)].join('');
+    let msg='',btns='';
+    if(a.st==='open'){msg=`申請期第 ${a.day} / 7 天`;btns=`<button class="btn sm ghost" data-x="day">快轉 1 天</button><button class="btn sm" data-x="end">快轉到期滿</button>`;}
+    if(a.st==='ranked'){msg=`你目前是第 <b>${my}</b> 順位，等待前面的申請者回覆`;btns=`<button class="btn sm" data-x="drop">模擬前一順位放棄／逾時</button>`;}
+    if(a.st==='offer'){msg='<b style="color:var(--brand-d)">你取得優先面談資格！</b>請在 48 小時內回覆';btns=`<button class="btn sm" data-x="yes">接受面談</button><button class="btn sm ghost" data-x="no">放棄</button>`;}
+    if(a.st==='interview'){msg='面談由收容所決定（示範）';btns=`<button class="btn sm" data-x="pass">面談通過・完成認養</button><button class="btn sm ghost" data-x="fail">面談未通過</button>`;}
+    if(a.st==='adopted'){msg='<b style="color:var(--green)">完成認養！</b>請到「送養後追蹤」定期回報';btns=`<button class="btn sm" data-go="track">前往送養後追蹤</button>`;}
+    if(a.st==='closed'){msg='這次沒有成功，下一順位已自動遞補。';}
+    const d=document.createElement('div');d.className='app';
+    d.innerHTML=`<div class="pic">${petSVG(p,80)}</div><div><b style="font-size:19px;color:var(--navy)">${p.name}</b> <span class="sub">${p.sp}・${p.color}・${p.age}・${p.city}</span><div class="steps">${steps}</div><div class="sub">${msg}</div><div class="queue">${queue}</div></div><div class="side">${btns}</div>`;
+    const act={day:()=>{a.day++;if(a.day>=7)a.st='ranked';},end:()=>{a.day=7;a.st='ranked';},
+      drop:()=>{const ahead=queueOf(a).filter(x=>!x.me&&x.score>total());if(ahead.length)a.out.push(ahead[0].name);},
+      yes:()=>{a.st='interview';},no:()=>{a.st='closed';a.rec=true;},
+      pass:()=>{a.st='adopted';S.adopted={pid:p.id,reports:[],help:false};toast(`恭喜！${p.name} 回家了`);},fail:()=>{a.st='closed';a.rec=true;}};
+    d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{act[b.dataset.x]();if(a.st==='ranked'&&queueOf(a)[0].me)a.st='offer';renderApply();});
+    box.appendChild(d);
+    if(a.st==='closed'&&a.rec){const R=computeMatch();const alt=[...R.main,...R.reserve,...R.also].filter(x=>x.id!==p.id&&!S.apps.some(y=>y.pid===x.id)).slice(0,3);
+      if(alt.length){const n=document.createElement('div');n.className='note';n.innerHTML='<b>✦ AI 立即推薦其他符合期望的犬貓：</b>';
+        alt.forEach(x=>{const m=document.createElement('div');m.className='mini';m.style.background='#fff';m.innerHTML=`<div class="pic">${petSVG(x,52)}</div><div><b>${x.name}</b>　<span class="sub">${x.sp}・${x.color}・${x.age}</span><div class="sub">${reasonFor(x)}</div></div><button class="btn sm">申請</button>`;m.querySelector('button').onclick=()=>applyFor(x);n.appendChild(m);});
+        box.appendChild(n);}}
+  });
+  const t=document.createElement('p');t.className='tip';t.textContent='對外用詞為「申請期／順位／優先面談資格」。7 天、48 小時、3 隻為暫定值；其他申請者為示範資料。';box.appendChild(t);
+  bindGo(box);
+}
+
+/* ================= 6. 送養後追蹤 ================= */
+const CHECKS=['1 週','1 個月','3 個月','6 個月','12 個月','18 個月','24 個月'];
+const HIGH=['搬家','不能養','房東','送走','送人','失業','沒錢','養不起','過敏','棄養','丟掉','不要了'];
+const STRESS=['好累','壓力','吵','崩潰','受不了','沒時間'];
+function classify(r){
+  const sig=[];let lv=0;
+  HIGH.forEach(k=>{if(r.text.includes(k)){sig.push(`文字出現「${k}」`);lv=2;}});
+  STRESS.forEach(k=>{if(r.text.includes(k)){sig.push(`文字透露壓力「${k}」`);lv=Math.max(lv,1);}});
+  if(r.pee==='經常'){sig.push('亂尿：經常');lv=Math.max(lv,1);}
+  if(r.bite==='經常'){sig.push('抓咬：經常');lv=Math.max(lv,1);}
+  if(r.vax==='否'){sig.push('疫苗／驅蟲未按時');lv=Math.max(lv,1);}
+  if(lv===1&&sig.length>=3) lv=2;
+  return {lv,sig};
+}
+function loadDemoAdopt(){S.adopted={pid:7,reports:[],help:false,demo:true};renderTrack();toast('已載入示範：已認養「阿福」');}
+function renderTrack(){
+  const box=$('#trackOut');
+  if(!S.adopted){box.innerHTML='<div class="card"><p class="empty" style="margin-bottom:14px">還沒有完成認養的犬貓。</p><button class="btn" id="demoAdopt">直接載入示範：已認養「阿福」</button></div>';$('#demoAdopt').onclick=loadDemoAdopt;return;}
+  const A=S.adopted,p=byId(A.pid),n=A.reports.length;
+  const tl=CHECKS.map((c,i)=>`<div class="${i<n?'done':i===n?'next':''}"><span></span>${c}</div>`).join('');
+  const last=A.reports[n-1];
+  box.innerHTML=`<div class="grid2">
+   <div>
+    <div class="card"><div style="display:flex;gap:16px;align-items:center"><div class="pic" style="width:84px;height:84px;border-radius:16px;background:var(--brand-soft);display:grid;place-items:center">${petSVG(p,76)}</div>
+      <div><h3 style="margin:0">${p.name} 的回報</h3><div class="sub">1 週、1 個月、3 個月，之後每半年到第 2 年；拍照＋選擇題，約 1 分鐘</div><div class="sub">回報獎勵點數：<b style="color:var(--brand-d)">${S.rewards}</b>（可兌換企業贊助的罐頭與飼料）</div></div></div>
+      <div class="tl">${tl}</div></div>
+    <div class="card" id="repForm">${n>=CHECKS.length?'<p class="empty">🎉 兩年回報全部完成，謝謝你陪牠走到現在。</p>':`<h3>第 ${n+1} 次回報｜${CHECKS[n]}</h3>
+      <div class="grid2" style="gap:12px">
+        <div><h4>食慾</h4><div class="chips" data-r="eat"></div></div><div><h4>精神</h4><div class="chips" data-r="mood"></div></div>
+        <div><h4>亂尿</h4><div class="chips" data-r="pee"></div></div><div><h4>抓咬</h4><div class="chips" data-r="bite"></div></div>
+        <div><h4>疫苗與驅蟲按時？</h4><div class="chips" data-r="vax"></div></div>
+        <div><h4>近照</h4><label class="btn ghost sm" style="display:inline-block">拍照上傳<input type="file" accept="image/*" hidden id="repPhoto"></label> <span class="sub" id="photoName"></span></div>
+      </div>
+      <h4>想說的話（選填）</h4><textarea id="repText" placeholder="例如：最近要搬家，房東好像不能養"></textarea>
+      <div class="chips" style="margin-top:8px"><button class="chip" data-ex="牠很適應，每天都會來討摸摸">範例：適應良好</button><button class="chip" data-ex="最近要搬家，房東好像不能養">範例：要搬家</button><button class="chip" data-ex="工作壓力好大，常常沒時間陪牠">範例：沒時間</button></div>
+      <div style="margin-top:14px"><button class="btn" id="repSend">送出回報</button></div>`}</div>
+   </div>
+   <div>
+    <div class="card" id="riskCard"><h3>✦ AI 棄養風險判讀</h3>${last?riskHTML(last):'<p class="sub">送出第一次回報後，這裡會顯示風險等級與建議處置。</p>'}</div>
+    <div class="card"><h3>我需要幫助</h3><div class="help">
+      <button data-h="behav">行為問題<small>課程與訓練師</small></button><button data-h="money">經濟困難<small>預備金與補助</small></button>
+      <button data-h="life">生活變動<small>臨時寄養媒合</small></button><button data-h="give">真的無法飼養<small>收容所重新媒合</small></button></div><div id="helpOut"></div></div>
+    <div class="card"><h3>承諾書對照</h3><table class="ctable">${commitRows(A)}</table></div>
+    ${n?`<div class="card"><h3>成長紀錄</h3><div class="growth">${A.reports.map((r,i)=>`<div><div class="pic">${r.photo?`<img src="${r.photo}" style="width:64px;height:64px;object-fit:cover;border-radius:10px">`:petSVG(p,60)}</div>${CHECKS[i]}<br><span class="light ${['g','y','r'][r.risk.lv]}" style="font-size:12px;padding:2px 8px">${['低','中','高'][r.risk.lv]}風險</span></div>`).join('')}</div></div>`:''}
+   </div></div>`;
+  if(n<CHECKS.length){
+    const R=renderTrack.r||(renderTrack.r={eat:'正常',mood:'正常',pee:'沒有',bite:'沒有',vax:'是',photo:null});
+    const opt={eat:['正常','略差','明顯下降'],mood:['正常','略差','明顯低落'],pee:['沒有','偶爾','經常'],bite:['沒有','偶爾','經常'],vax:['是','否']};
+    document.querySelectorAll('[data-r]').forEach(el=>{const k=el.dataset.r;const draw=()=>chips(el,opt[k],o=>R[k]===o,o=>{R[k]=o;draw();});draw();});
+    $('#repPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{R.photo=fr.result;$('#photoName').textContent='✔ 已上傳';};fr.readAsDataURL(f);};
+    document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('#repText').value=b.dataset.ex;});
+    $('#repSend').onclick=()=>{const r={...R,text:$('#repText').value.trim()};r.risk=classify(r);A.reports.push(r);S.rewards+=10;S.reportBonus++;renderTrack.r=null;
+      toast(`回報完成，獲得 10 點獎勵；認養人分數 +1`);update();renderTrack();$('#riskCard').scrollIntoView({behavior:'smooth'});};
+  }
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>helpFor(b.dataset.h));
+}
+function riskHTML(r){
+  const lv=r.risk.lv, name=['低風險','中風險','高風險'][lv], cls=['lo','md','hi'][lv];
+  const act=[['持續定期回報','照片已加入成長紀錄'],['推送相關文章與課程（如：如廁訓練、行為改善）','提醒可使用「我需要幫助」'],['已通知收容所人員，將主動聯繫你','提供臨時寄養與搬家適應資源','風險等級只是提醒，由收容所人員判斷後聯繫']][lv];
+  const health=r.eat==='明顯下降'||r.mood==='明顯低落';
+  return `<div class="risk ${cls}"><b class="lv">${name}</b><div class="sub" style="margin-top:4px">判讀訊號：${r.risk.sig.length?r.risk.sig.join('、'):'無明顯風險訊號'}</div><ul>${act.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   ${health?`<div class="note warn"><b>健康提醒：</b>${r.eat==='明顯下降'?'食慾明顯下降':'精神明顯低落'}，建議儘快帶往獸醫院檢查。</div>`:''}
+   ${discHTML()}`;
+}
+function commitRows(A){
+  const rs=A.reports, last=rs[rs.length-1];
+  const row=(k,ok,t)=>`<tr><td>${k}</td><td style="color:${ok===null?'var(--muted)':ok?'var(--green)':'var(--red)'}">${t}</td></tr>`;
+  return row('終養不棄養',true,'持續飼養中')+
+    row('結紮與疫苗按時',last?last.vax==='是':null,last?(last.vax==='是'?'按時':'未按時'):'待回報')+
+    row('寵物登記',true,'已完成')+
+    row('配合定期回報',rs.length?true:null,`${rs.length} / ${CHECKS.length} 次`)+
+    row('遇變故先求助',A.help||!rs.some(r=>r.risk.lv===2)?true:null,A.help?'已使用求助':rs.some(r=>r.risk.lv===2)?'建議使用「我需要幫助」':'—');
+}
+function helpFor(k){
+  S.adopted.help=true;
+  const T={behav:['行為問題','推薦課程：〈新家適應與如廁訓練〉、〈減少抓咬的方法〉；可預約合作訓練師一對一諮詢（示範）。'],
+    money:['經濟困難','可動用寵物儲蓄險預備金；並提供地方政府醫療補助與合作醫院優惠資訊（示範）。'],
+    life:['生活變動','已為你媒合臨時寄養家庭 2 位，並附搬家適應指南；收容所人員會與你聯繫（示範）。'],
+    give:['真的無法飼養','請不要棄養。收容所將協助重新媒合，在新家庭找到前由原收容所或寄養家庭照顧（示範）。']}[k];
+  $('#helpOut').innerHTML=`<div class="note ok" style="margin-top:12px"><b>${T[0]}：</b>${T[1]}</div>`;
+  const tb=document.querySelector('.ctable'); if(tb) tb.innerHTML=commitRows(S.adopted);
+}
+
+/* ================= 7. 知識庫 ================= */
+const KB=[
+ {k:['骨頭','啃骨'],q:'狗能不能吃骨頭當主食？',a:'不建議把骨頭當主食。煮熟的骨頭容易碎裂成尖片，可能刺傷口腔或消化道、造成阻塞；日常飲食以營養完整均衡的寵物食品為主。',src:'農業部動物保護資訊網・飼養照護衛教'},
+ {k:['牛奶','鮮奶'],q:'貓可以喝牛奶嗎？',a:'多數成貓有乳糖不耐，喝牛奶可能腹瀉。請隨時提供乾淨的飲水；若想給零食，選擇寵物專用產品並控制份量。',src:'獸醫公開衛教內容（示範條目）'},
+ {k:['狂犬病','疫苗'],q:'狂犬病疫苗多久打一次？',a:'依規定，犬貓應每年施打一次狂犬病疫苗；其他疫苗與驅蟲時程請依獸醫師建議。可以把健檢紀錄本拍照上傳，系統會提醒下次施打時間。',src:'農業部動植物防疫檢疫署・狂犬病防疫資訊'},
+ {k:['躲','害怕','不出來'],q:'剛認養的貓一直躲起來',a:'到新環境需要適應期，通常數天到數週。提供安靜的躲藏空間、固定的餵食與作息，不要強迫抱出來，讓牠自己探索。若超過一天不吃不喝，請就醫。',src:'獸醫公開衛教內容（示範條目）'},
+ {k:['搬家','不能養','養不起','送走'],q:'我要搬家不能養了',a:'請先不要棄養。到「送養後追蹤」按「我需要幫助」，可以媒合臨時寄養、取得搬家適應資源，真的無法飼養時由收容所協助重新媒合。依《動物保護法》，飼主不得棄養動物。',src:'動物保護法・相遇平台求助流程',route:true},
+ {k:['結紮'],q:'一定要結紮嗎？',a:'結紮可減少發情相關行為與部分疾病風險，也能避免意外繁殖；多數縣市有結紮補助。手術時機請與獸醫師討論。',src:'農業部動物保護資訊網・犬貓絕育補助資訊'},
+];
+const URGENT=['巧克力','誤食','中毒','抽搐','呼吸困難','大量出血','昏迷','吐血','葡萄','老鼠藥','車禍'];
+function kbAsk(t){
+  t=(t||$('#kbIn').value).trim(); if(!t) return; $('#kbIn').value='';
+  const out=$('#kbOut'); const d=document.createElement('div');
+  if(URGENT.some(k=>t.includes(k))){d.className='answer urgent';
+    d.innerHTML=`<p class="q">${t}</p><p class="urg">⚠ 疑似急症，請立即聯絡或前往動物醫院。</p><p>這類情況（誤食有毒物、抽搐、呼吸困難、大量出血等）需要獸醫師立即評估，系統不提供居家處理建議。前往時可帶上誤食物品的包裝，並告知大約的時間與份量。</p><div class="src">來源：獸醫公開衛教內容・急症就醫原則（示範條目）</div>${discHTML()}`;}
+  else{const hit=KB.map(e=>({e,s:e.k.filter(k=>t.includes(k)).length})).filter(x=>x.s).sort((a,b)=>b.s-a.s)[0];
+    d.className='answer';
+    d.innerHTML=hit?`<p class="q">${t}</p><p>✦ ${hit.e.a}</p><div class="src">資料來源：${hit.e.src}</div>${hit.e.route?'<button class="btn sm" style="margin-top:10px" data-go="track">前往「我需要幫助」</button>':''}${discHTML()}`
+      :`<p class="q">${t}</p><p>示範知識庫中沒有找到相關條目。正式版會從完整的政府與獸醫衛教資料檢索；若涉及健康狀況，請直接諮詢獸醫師。</p>${discHTML()}`;}
+  out.prepend(d); bindGo(d);
+}
+
+/* ================= 導覽 ================= */
+const TABS=[['eval','飼養前評估'],['pref','偏好問卷'],['match','雙向配對'],['ai','AI 找寵物'],['apply','申請與順位'],['track','送養後追蹤'],['kb','知識庫問答']];
+function go(k){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+k));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  ({pref:renderPref,match:renderMatch,apply:renderApply,track:renderTrack})[k]?.();
+  history.replaceState(null,'','#'+k); window.scrollTo({top:0});
+}
+function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));}
+function update(redraw=true){if(redraw)renderEval();else renderRing();renderEligible();}
+
+TABS.forEach(([k,t],i)=>{const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`<i>${i+1}</i>${t}`;b.onclick=()=>go(k);$('#nav').appendChild(b);});
+bindGo(document);
+$('#goMatch').onclick=()=>go('match');
+$('#calcBtn').onclick=calcCost;
+$('#modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on');};
+renderEval();renderQuiz();renderCommit();renderCost();
+addMsg(CHAT_HELLO,'ai');
+chips($('#chatChips'),['我要一隻白色的小貓','要親人一點的','在台北附近','想要安靜的老狗','重新開始'],()=>false,o=>chatSend(o));
+$('#chatSend').onclick=()=>chatSend(); $('#chatIn').onkeydown=e=>{if(e.key==='Enter')chatSend();};
+const drawMode=()=>chips($('#imgMode'),['找相似的來認養','走失協尋'],o=>S.imgMode===o,o=>{S.imgMode=o;drawMode();$('#imgRes').innerHTML='';});drawMode();
+chips($('#imgDemo'),['白貓照','橘貓照','黑狗照'],()=>false,o=>imgSearch({白貓照:'白',橘貓照:'橘',黑狗照:'黑'}[o]));
+$('#imgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(6,6,12,12).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}imgSearch(nearestColor(r/n,g/n,b/n),fr.result);};im.src=fr.result;};fr.readAsDataURL(f);};
+chips($('#kbChips'),['狗能不能吃骨頭當主食？','貓可以喝牛奶嗎？','狂犬病疫苗多久打一次？','剛認養的貓一直躲起來','狗狗誤食巧克力怎麼辦','我要搬家不能養了'],()=>false,o=>kbAsk(o));
+$('#kbAsk').onclick=()=>kbAsk(); $('#kbIn').onkeydown=e=>{if(e.key==='Enter')kbAsk();};
+const startTab=location.hash.slice(1); go(TABS.some(([k])=>k===startTab)?startTab:'eval');
+</script>
+</body>
+</html>

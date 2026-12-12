@@ -1,0 +1,275 @@
+{
+ "_field": {
+  "kind": {
+   "acc": 0.9807,
+   "n": 199
+  },
+  "coat": {
+   "acc": 0.8639,
+   "n": 183
+  },
+  "age": {
+   "acc": 0.8867,
+   "n": 195
+  },
+  "size": {
+   "acc": 0.5845,
+   "n": 199
+  }
+ },
+ "_parent": {
+  "kind|dog": {
+   "acc": 0.9991,
+   "n": 159
+  },
+  "coat|dog": {
+   "acc": 0.8631,
+   "n": 146
+  },
+  "age|dog": {
+   "acc": 0.884,
+   "n": 155
+  },
+  "size|dog": {
+   "acc": 0.6029,
+   "n": 159
+  },
+  "kind|cat": {
+   "acc": 0.9968,
+   "n": 40
+  },
+  "coat|cat": {
+   "acc": 0.9314,
+   "n": 37
+  },
+  "age|cat": {
+   "acc": 0.9603,
+   "n": 40
+  },
+  "size|cat": {
+   "acc": 0.5349,
+   "n": 40
+  }
+ },
+ "cells": {
+  "kind|dog|dog|hi": {
+   "acc": 1.0,
+   "n": 159
+  },
+  "coat|dog|black|hi": {
+   "acc": 0.9434,
+   "n": 82
+  },
+  "age|dog|young|hi": {
+   "acc": 0.7091,
+   "n": 33
+  },
+  "size|dog|small|hi": {
+   "acc": 0.7007,
+   "n": 26
+  },
+  "age|dog|adult|hi": {
+   "acc": 0.9743,
+   "n": 106
+  },
+  "size|dog|medium|hi": {
+   "acc": 0.6616,
+   "n": 93
+  },
+  "kind|cat|cat|hi": {
+   "acc": 0.9995,
+   "n": 40
+  },
+  "coat|cat|orange|hi": {
+   "acc": 0.9032,
+   "n": 8
+  },
+  "age|cat|adult|hi": {
+   "acc": 0.9887,
+   "n": 20
+  },
+  "size|cat|medium|hi": {
+   "acc": 0.4755,
+   "n": 1
+  },
+  "size|dog|small|lo": {
+   "acc": 0.3249,
+   "n": 13
+  },
+  "coat|dog|brown|hi": {
+   "acc": 0.8456,
+   "n": 25
+  },
+  "size|dog|medium|lo": {
+   "acc": 0.4795,
+   "n": 25
+  },
+  "coat|dog|white|hi": {
+   "acc": 0.927,
+   "n": 7
+  },
+  "age|cat|young|hi": {
+   "acc": 0.9451,
+   "n": 16
+  },
+  "size|cat|small|hi": {
+   "acc": 0.5911,
+   "n": 28
+  },
+  "coat|dog|black|lo": {
+   "acc": 0.7169,
+   "n": 10
+  },
+  "coat|cat|orange|lo": {
+   "acc": 0.939,
+   "n": 1
+  },
+  "age|dog|adult|lo": {
+   "acc": 0.8606,
+   "n": 13
+  },
+  "age|dog|young|lo": {
+   "acc": 0.6429,
+   "n": 3
+  },
+  "coat|dog|tabby|lo": {
+   "acc": 0.7905,
+   "n": 2
+  },
+  "coat|dog|brown|lo": {
+   "acc": 0.6587,
+   "n": 4
+  },
+  "coat|dog|tabby|hi": {
+   "acc": 0.8452,
+   "n": 12
+  },
+  "coat|cat|tabby|hi": {
+   "acc": 0.9296,
+   "n": 14
+  },
+  "coat|cat|black|hi": {
+   "acc": 0.9578,
+   "n": 5
+  },
+  "coat|cat|calico|hi": {
+   "acc": 0.9451,
+   "n": 2
+  },
+  "size|cat|medium|lo": {
+   "acc": 0.5279,
+   "n": 2
+  },
+  "coat|cat|tuxedo|lo": {
+   "acc": 0.9634,
+   "n": 7
+  },
+  "size|cat|small|lo": {
+   "acc": 0.4282,
+   "n": 9
+  },
+  "size|dog|large|lo": {
+   "acc": 0.6823,
+   "n": 2
+  },
+  "age|cat|adult|lo": {
+   "acc": 0.9735,
+   "n": 4
+  },
+  "coat|dog|white|lo": {
+   "acc": 0.8095,
+   "n": 3
+  },
+  "coat|dog|gray|lo": {
+   "acc": 0.7672,
+   "n": 1
+  }
+ },
+ "confusion": {
+  "kind|dog|dog": {
+   "dog": 159
+  },
+  "coat|dog|black": {
+   "black": 84,
+   "tuxedo": 4,
+   "brown": 1,
+   "tabby": 3
+  },
+  "age|dog|young": {
+   "adult": 14,
+   "young": 22
+  },
+  "size|dog|small": {
+   "small": 21,
+   "large": 5,
+   "medium": 13
+  },
+  "age|dog|adult": {
+   "adult": 115,
+   "young": 4
+  },
+  "size|dog|medium": {
+   "medium": 73,
+   "large": 41,
+   "small": 4
+  },
+  "kind|cat|cat": {
+   "cat": 40
+  },
+  "coat|cat|orange": {
+   "orange": 8,
+   "tabby": 1
+  },
+  "age|cat|adult": {
+   "adult": 24
+  },
+  "size|cat|medium": {
+   "large": 1,
+   "small": 1,
+   "medium": 1
+  },
+  "coat|dog|brown": {
+   "gray": 1,
+   "black": 3,
+   "white": 3,
+   "brown": 22
+  },
+  "coat|dog|white": {
+   "white": 9,
+   "tuxedo": 1
+  },
+  "age|cat|young": {
+   "young": 15,
+   "adult": 1
+  },
+  "size|cat|small": {
+   "small": 20,
+   "medium": 12,
+   "large": 5
+  },
+  "coat|dog|tabby": {
+   "tabby": 11,
+   "tuxedo": 1,
+   "black": 2
+  },
+  "coat|cat|tabby": {
+   "tabby": 13,
+   "calico": 1
+  },
+  "coat|cat|black": {
+   "black": 5
+  },
+  "coat|cat|calico": {
+   "calico": 2
+  },
+  "coat|cat|tuxedo": {
+   "tuxedo": 7
+  },
+  "size|dog|large": {
+   "large": 2
+  },
+  "coat|dog|gray": {
+   "white": 1
+  }
+ }
+}

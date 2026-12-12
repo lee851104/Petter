@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>收容助手｜開場 人找牠，牠也找人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fffaf3; --ink:#2b2523; --ink-soft:#6f6560; --red:#d61f26; --red-soft:#fde8e9;
+    --human:#3c4a63; --human-soft:#e6eaf2; --paw:#e8891c; --paw-soft:#fff0dc;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#e9e4dd;overflow:hidden}
+  body{position:relative;font-family:"Noto Sans TC",sans-serif;color:var(--ink)}
+  .stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;overflow:hidden;
+    background:
+      linear-gradient(90deg, var(--human-soft) 0%, rgba(230,234,242,0) 42%, rgba(255,240,220,0) 58%, var(--paw-soft) 100%),
+      var(--cream);
+    transform-origin:center center}
+
+  /* top */
+  .top{position:absolute;left:0;right:0;top:64px;text-align:center}
+  .kicker{display:inline-flex;align-items:center;gap:12px;font-size:20px;letter-spacing:.28em;color:var(--ink-soft);font-weight:500}
+  .kicker i{width:36px;height:2px;background:var(--red);display:inline-block}
+  h1{margin-top:22px;font-size:96px;font-weight:900;letter-spacing:.04em;line-height:1.1}
+  h1 .h{color:var(--human)} h1 .p{color:var(--paw)} h1 .comma{color:var(--red)}
+  .sub{margin-top:20px;font-size:28px;color:var(--ink-soft);font-weight:500}
+  .sub b{color:var(--red);font-weight:900}
+
+  /* trails */
+  svg.trail{position:absolute;left:0;top:0;width:1600px;height:900px}
+  .shoe{fill:var(--human)} .pawp{fill:var(--paw)}
+
+  .side{position:absolute;top:420px;font-size:22px;font-weight:700;line-height:1.4}
+  .side small{display:block;font-size:17px;font-weight:500;color:var(--ink-soft);margin-top:4px}
+  .side.l{left:96px;color:var(--human)}
+  .side.r{right:96px;text-align:right;color:var(--paw)}
+  .side .big{font-family:"Space Grotesk",sans-serif;font-size:44px;line-height:1}
+
+  /* meeting point */
+  .hub{position:absolute;left:800px;top:560px;transform:translate(-50%,-50%);width:236px;height:236px;border-radius:50%;
+    background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 0 0 14px rgba(214,31,38,.12),0 0 0 30px rgba(214,31,38,.06),0 24px 50px rgba(214,31,38,.35)}
+  .hub svg{margin-bottom:6px}
+  .hub b{font-size:36px;font-weight:900;letter-spacing:.06em}
+  .hub small{font-size:15px;letter-spacing:.2em;opacity:.85;margin-top:4px}
+
+  /* bottom cards */
+  .cards{position:absolute;left:96px;right:96px;bottom:66px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+  .card{background:#fff;border-radius:20px;padding:22px 26px;display:flex;gap:18px;align-items:center;
+    box-shadow:0 6px 24px rgba(60,40,30,.08);border:1px solid rgba(43,37,35,.06)}
+  .dir{flex:none;font-size:15px;font-weight:700;letter-spacing:.06em;padding:8px 12px;border-radius:999px;white-space:nowrap}
+  .card.h .dir{background:var(--human-soft);color:var(--human)}
+  .card.p .dir{background:var(--paw-soft);color:#b8620a}
+  .card.x .dir{background:var(--red-soft);color:var(--red)}
+  .card h3{font-size:23px;font-weight:900}
+  .card p{font-size:16px;color:var(--ink-soft);margin-top:4px}
+  .card p b{color:var(--ink);font-family:"Space Grotesk","Noto Sans TC",sans-serif}
+
+  .foot{position:absolute;left:96px;right:96px;bottom:24px;display:flex;justify-content:space-between;font-size:14px;color:#a39890;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <div class="top">
+    <div class="kicker"><i></i>收容助手・AI FOR SHELTER<i></i></div>
+    <h1><span class="h">人</span>在找牠<span class="comma">，</span><span class="p">牠</span>也在找人</h1>
+    <div class="sub">缺的不是愛心，是<b>讓彼此在對的時間、對的地方遇見</b></div>
+  </div>
+
+  <svg class="trail" id="trail" viewBox="0 0 1600 900">
+    <defs>
+      <!-- shoe print, pointing up (rotated in placement) -->
+      <g id="shoe"><ellipse cx="0" cy="-7" rx="10" ry="15"/><ellipse cx="0" cy="17" rx="8" ry="8"/></g>
+      <!-- paw print, pointing up -->
+      <g id="paw"><ellipse cx="0" cy="6" rx="10" ry="8.5"/><ellipse cx="-12" cy="-5" rx="4" ry="5.2"/>
+        <ellipse cx="-4.5" cy="-12" rx="4" ry="5.4"/><ellipse cx="4.5" cy="-12" rx="4" ry="5.4"/><ellipse cx="12" cy="-5" rx="4" ry="5.2"/></g>
+    </defs>
+    <g id="shoes"></g>
+    <g id="paws"></g>
+  </svg>
+
+  <div class="side l">
+    <span class="big">人 →</span><br>志工・領養人・民眾
+    <small>想幫忙，卻不知道哪裡最缺</small>
+  </div>
+  <div class="side r">
+    <span class="big">← 牠</span><br>收容所・街頭的毛孩
+    <small>在等，卻沒被看見</small>
+  </div>
+
+  <div class="hub">
+    <svg width="54" height="54" viewBox="-20 -20 40 40" fill="#fff">
+      <ellipse cx="0" cy="6" rx="10" ry="8.5"/><ellipse cx="-12" cy="-5" rx="4" ry="5.2"/>
+      <ellipse cx="-4.5" cy="-12" rx="4" ry="5.4"/><ellipse cx="4.5" cy="-12" rx="4" ry="5.4"/><ellipse cx="12" cy="-5" rx="4" ry="5.2"/>
+    </svg>
+    <b>收容助手</b>
+    <small>在這裡相遇</small>
+  </div>
+
+  <div class="cards">
+    <div class="card h">
+      <span class="dir">人 → 牠</span>
+      <div><h3>AI 志工派工</h3><p>推播最缺的時段，志工時數 <b>×1.5</b></p></div>
+    </div>
+    <div class="card p">
+      <span class="dir">牠 → 人</span>
+      <div><h3>拍照即建檔</h3><p><b>1</b> 分鐘完整檔案＋久待故事</p></div>
+    </div>
+    <div class="card x">
+      <span class="dir">人 ⇄ 牠</span>
+      <div><h3>熱區地圖 TNR</h3><p>精準鎖定 <b>前 3 區</b>，走最短路線</p></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>01 開場｜人找牠，牠也找人</span><span>AI 建議・人來確認（健康診斷由獸醫師負責）</span></div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById("stage");
+  const fit = () => stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth/1600, innerHeight/900)})`;
+  addEventListener("resize", fit); fit();
+
+  // Draw two footprint trails converging on the hub (static once drawn)
+  const NS = "http://www.w3.org/2000/svg", hub = {x:800, y:560};
+  const put = (parent, ref, cls, x, y, deg, scale, op) => {
+    const u = document.createElementNS(NS, "use");
+    u.setAttribute("href", ref); u.setAttribute("class", cls);
+    u.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)}) scale(${scale})`);
+    u.setAttribute("opacity", op.toFixed(2)); parent.appendChild(u);
+  };
+  // gentle S-curve from (x0,y0) to just outside the hub
+  const trail = (parent, ref, cls, x0, y0, x1, y1, n, side) => {
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const x = x0 + (x1 - x0) * t;
+      const y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI * 1.4) * 34;
+      const dx = (x1 - x0) / n, dy = (y1 - y0) / n + Math.cos(t * Math.PI * 1.4) * 34 * Math.PI * 1.4 / n;
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;          // footprint points along path
+      const nx = -dy, ny = dx, L = Math.hypot(nx, ny) || 1;          // alternate left / right foot
+      const off = (i % 2 ? 1 : -1) * 15;
+      put(parent, ref, cls, x + nx / L * off, y + ny / L * off, ang + (i % 2 ? 6 : -6) * side, 1.15, 0.22 + 0.78 * t);
+    }
+  };
+  trail(document.getElementById("shoes"), "#shoe", "shoe", 120, 640, hub.x - 165, hub.y, 12, 1);
+  trail(document.getElementById("paws"),  "#paw",  "pawp", 1480, 640, hub.x + 165, hub.y, 14, -1);
+})();
+</script>
+</body>
+</html>

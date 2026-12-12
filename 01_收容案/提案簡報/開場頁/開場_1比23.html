@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>收容助手｜開場 1:23</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#100b0a; --ink2:#1c1412; --red:#d61f26; --warm:#ffb347; --cream:#fff6ec;
+    --dim:rgba(255,246,236,.16); --mute:rgba(255,246,236,.55);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{position:relative;font-family:"Noto Sans TC",sans-serif;color:var(--cream)}
+  .stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;overflow:hidden;
+    background:radial-gradient(1200px 800px at 72% 50%, #2a1714 0%, var(--ink2) 40%, var(--ink) 100%);
+    transform-origin:center center}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+  /* ---------- left copy ---------- */
+  .copy{position:absolute;left:110px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center;z-index:3}
+  .kicker{font-size:22px;letter-spacing:.32em;color:var(--mute);font-weight:500;margin-bottom:28px}
+  .kicker b{color:var(--red);font-weight:700}
+  .ratio{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:250px;line-height:.85;letter-spacing:-.04em;
+    display:flex;align-items:baseline;gap:6px}
+  .ratio .one{color:var(--cream)}
+  .ratio .colon{color:var(--red);transform:translateY(-12px)}
+  .ratio .n{color:var(--dim);transition:color 1.2s}
+  .stage.p3 .ratio .n{color:var(--warm)}
+  .caption{margin-top:30px;font-size:34px;font-weight:500;line-height:1.5;min-height:102px;position:relative}
+  .caption > span{position:absolute;left:0;top:0;opacity:0;transform:translateY(14px);transition:opacity .8s,transform .8s}
+  .caption > span.on{opacity:1;transform:none}
+  .caption em{font-style:normal;color:var(--red);font-weight:900}
+  .caption .w{color:var(--warm)}
+
+  .brand{margin-top:56px;display:flex;align-items:center;gap:18px;opacity:0;transform:translateY(16px);transition:all .9s .2s}
+  .stage.p4 .brand{opacity:1;transform:none}
+  .brand .logo{width:64px;height:64px;border-radius:18px;background:var(--red);display:grid;place-items:center;
+    box-shadow:0 0 40px rgba(214,31,38,.55)}
+  .brand h1{font-size:54px;font-weight:900;letter-spacing:.04em}
+  .brand small{display:block;font-size:18px;color:var(--mute);letter-spacing:.2em;font-weight:500;margin-top:4px}
+
+  /* ---------- field ---------- */
+  svg.field{position:absolute;left:640px;top:0;width:960px;height:900px;z-index:2}
+  .paw{transition:opacity 1s, transform .6s}
+  .paw{fill:var(--cream)}
+  .paw{opacity:.14}
+  .paw.lit{fill:var(--warm)}
+  .paw.lit{opacity:1;filter:url(#glow)}
+  .link{stroke:var(--warm);stroke-width:2;fill:none;stroke-linecap:round;opacity:.75}
+  .person{fill:var(--cream)}
+  .person.hero{fill:var(--red)}
+  .pulse{fill:none;stroke:var(--red);stroke-width:2;opacity:0}
+  .stage.p3 .pulse{animation:pulse 2.4s ease-out infinite}
+  .stage.p3 .pulse.b{animation-delay:.8s}
+  .stage.p3 .pulse.c{animation-delay:1.6s}
+  @keyframes pulse{0%{r:30;opacity:.9}100%{r:420;opacity:0}}
+  .helper{opacity:0;transition:opacity .8s, transform 1.2s cubic-bezier(.2,.8,.2,1)}
+  .helper.in{opacity:1}
+
+  /* ---------- bottom strip ---------- */
+  .strip{position:absolute;left:110px;right:110px;bottom:54px;display:flex;gap:56px;z-index:3;
+    border-top:1px solid rgba(255,246,236,.14);padding-top:22px;opacity:0;transition:opacity 1s .6s}
+  .stage.p4 .strip{opacity:1}
+  .strip div{font-size:20px;color:var(--mute)}
+  .strip b{font-family:"Space Grotesk","Noto Sans TC",sans-serif;color:var(--cream);font-size:26px;margin-right:10px}
+  .strip .tag{margin-left:auto;font-size:16px;letter-spacing:.15em;align-self:center}
+
+  .hint{position:absolute;right:28px;top:22px;font-size:14px;color:rgba(255,246,236,.3);z-index:4;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="grain"></div>
+  <div class="hint">點擊畫面重播 ▸</div>
+
+  <div class="copy">
+    <div class="kicker">一個平日下午．<b>某收容所</b></div>
+    <div class="ratio"><span class="one">1</span><span class="colon">:</span><span class="n" id="num">0</span></div>
+    <div class="caption">
+      <span id="c1">1 雙手，要顧 <em>23</em> 隻毛孩。</span>
+      <span id="c2">志工不是不夠，<br>是<em>沒被送到最缺的時候</em>。</span>
+      <span id="c3">把人送到<span class="w">最缺的地方</span>，<br>讓每隻毛孩<span class="w">更快有家</span>。</span>
+    </div>
+    <div class="brand">
+      <div class="logo">
+        <svg width="36" height="36" viewBox="0 0 40 40"><g fill="#fff">
+          <ellipse cx="20" cy="27" rx="9" ry="7.5"/><ellipse cx="9" cy="17" rx="3.6" ry="4.6"/>
+          <ellipse cx="16" cy="10" rx="3.6" ry="4.8"/><ellipse cx="24" cy="10" rx="3.6" ry="4.8"/><ellipse cx="31" cy="17" rx="3.6" ry="4.6"/></g></svg>
+      </div>
+      <div><h1>收容助手</h1><small>AI FOR SHELTER · 人來確認</small></div>
+    </div>
+  </div>
+
+  <svg class="field" id="field" viewBox="0 0 960 900">
+    <defs>
+      <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <g id="pawShape">
+        <ellipse cx="0" cy="7" rx="9" ry="7.5"/><ellipse cx="-11" cy="-3" rx="3.6" ry="4.6"/>
+        <ellipse cx="-4" cy="-10" rx="3.6" ry="4.8"/><ellipse cx="4" cy="-10" rx="3.6" ry="4.8"/><ellipse cx="11" cy="-3" rx="3.6" ry="4.6"/>
+      </g>
+      <g id="personShape"><circle cx="0" cy="-14" r="10"/><path d="M-17 20 Q-17 -1 0 -1 Q17 -1 17 20 Z"/></g>
+    </defs>
+    <g id="links"></g>
+    <circle class="pulse a" cx="480" cy="450" r="30"/>
+    <circle class="pulse b" cx="480" cy="450" r="30"/>
+    <circle class="pulse c" cx="480" cy="450" r="30"/>
+    <g id="paws"></g>
+    <g id="people"></g>
+  </svg>
+
+  <div class="strip">
+    <div><b>×1.5</b>志工時數，補平日缺口</div>
+    <div><b>1 分鐘</b>拍照即建檔</div>
+    <div><b>前 3 區</b>熱區精準 TNR</div>
+    <div class="tag">AI 建議・人來確認</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const stage = document.getElementById("stage");
+  const pawsG = document.getElementById("paws"), peopleG = document.getElementById("people"), linksG = document.getElementById("links");
+  const C = {x:480, y:450};
+
+  // fit 1600x900 stage to window
+  const fit = () => stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth/1600, innerHeight/900)})`;
+  addEventListener("resize", fit); fit();
+
+  // deterministic scatter of 23 paws
+  let s = 7; const rnd = () => (s = (s*9301+49297)%233280)/233280;
+  const paws = [];
+  for (let i=0;i<23;i++){
+    const a = i/23*Math.PI*2 + rnd()*.25, r = 170 + rnd()*230;
+    const x = C.x + Math.cos(a)*r, y = C.y + Math.sin(a)*r*.92, rot = (rnd()-.5)*60;
+    const g = document.createElementNS(NS,"g"); g.setAttribute("class","paw");
+    g.setAttribute("transform",`translate(${x} ${y}) rotate(${rot}) scale(1.35)`);
+    const u = document.createElementNS(NS,"use"); u.setAttribute("href","#pawShape"); g.appendChild(u);
+    pawsG.appendChild(g); paws.push({x,y,a,g});
+  }
+  const mkPerson = (x,y,cls) => {
+    const g = document.createElementNS(NS,"g"); g.setAttribute("class","person "+cls);
+    g.style.transform=`translate(${x}px,${y}px) scale(1.5)`;
+    const u = document.createElementNS(NS,"use"); u.setAttribute("href","#personShape"); g.appendChild(u);
+    peopleG.appendChild(g); return g;
+  };
+  mkPerson(C.x, C.y, "hero");
+
+  // helpers arrive at 4 sectors (the "most-needed" spots)
+  const helperSpots = [0,1,2,3].map(k => { const a = k*Math.PI/2 + Math.PI/4; return {x:C.x+Math.cos(a)*250, y:C.y+Math.sin(a)*230, a}; });
+  let helpers = [];
+
+  const num = document.getElementById("num");
+  const caps = ["c1","c2","c3"].map(id => document.getElementById(id));
+  const showCap = i => caps.forEach((c,k)=>c.classList.toggle("on", k===i));
+  let timers = [], raf;
+
+  const countTo = (n, ms) => { const t0 = performance.now();
+    const step = t => { const p = Math.min(1,(t-t0)/ms); num.textContent = Math.round(n*(1-Math.pow(1-p,3))); if(p<1) raf=requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); };
+
+  const line = (a,b,delay) => {
+    const p = document.createElementNS(NS,"path");
+    const mx=(a.x+b.x)/2 + (b.y-a.y)*.15, my=(a.y+b.y)/2 - (b.x-a.x)*.15;
+    p.setAttribute("d",`M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`); p.setAttribute("class","link");
+    linksG.appendChild(p); const L = p.getTotalLength();
+    p.style.strokeDasharray=L; p.style.strokeDashoffset=L;
+    p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:700,delay,fill:"forwards",easing:"ease-out"});
+  };
+
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+  function play(){
+    timers.forEach(clearTimeout); timers=[]; cancelAnimationFrame(raf);
+    stage.className = "stage"; num.textContent = "0"; showCap(-1);
+    linksG.innerHTML = ""; helpers.forEach(h=>h.remove()); helpers=[];
+    paws.forEach(p=>p.g.classList.remove("lit"));
+
+    at(400,  () => { stage.classList.add("p1"); countTo(23, 1800); });
+    at(900,  () => showCap(0));
+    at(3600, () => showCap(1));
+    at(5600, () => {                                   // AI dispatch
+      stage.classList.add("p3");
+      helperSpots.forEach((h,i) => {
+        const g = mkPerson(C.x, C.y, "helper"); helpers.push(g);
+        at(150+i*220, () => { g.classList.add("in"); g.style.transform=`translate(${h.x}px,${h.y}px) scale(1.3)`; line(C,h,0); });
+      });
+    });
+    at(7000, () => {                                   // each paw gets nearest hand
+      const hands = [C, ...helperSpots];
+      paws.slice().sort((a,b)=>a.a-b.a).forEach((p,i) => {
+        const h = hands.reduce((m,q)=> Math.hypot(q.x-p.x,q.y-p.y) < Math.hypot(m.x-p.x,m.y-p.y) ? q : m);
+        line(h, p, i*70);
+        at(i*70+600, () => p.g.classList.add("lit"));
+      });
+    });
+    at(7400, () => showCap(2));
+    at(9000, () => stage.classList.add("p4"));
+  }
+  stage.addEventListener("click", play);
+  addEventListener("keydown", e => { if (e.key===" "||e.key==="Enter") play(); });
+  document.fonts ? document.fonts.ready.then(play) : play();
+})();
+</script>
+</body>
+</html>

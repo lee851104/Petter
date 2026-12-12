@@ -1,0 +1,19 @@
+# 照片辨識模型的原始資料（照片＋農業部 API 原始 JSON，約 275 MB）
+# 用 01_收容案/照片辨識模型/prepare_data.py 可重新下載
+01_收容案/照片辨識模型/data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 金鑰與本機設定
+.env
+.env.*
+.claude/
+
+# 系統與 Office 暫存檔
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*

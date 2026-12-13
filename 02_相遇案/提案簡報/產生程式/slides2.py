@@ -92,7 +92,7 @@ def build(ic, hdr, footer):
         <div class="mz-h">{ic("flag",32,R)}申請與順位</div>
         <div class="mz-tl">
           <div><span class="dot"></span><b>7 天</b><em>開放申請，每人最多 3 隻</em></div>
-          <div><span class="dot"></span><b>排順位</b><em>依認養人分數</em></div>
+          <div><span class="dot"></span><b>排順位</b><em>依合拍度＋必做完成度</em></div>
           <div><span class="dot"></span><b>48 小時</b><em>第 1 順位回覆</em></div>
           <div class="end"><span class="dot"></span><b>面談</b><em>由收容所決定</em></div>
         </div>
@@ -139,8 +139,8 @@ def build(ic, hdr, footer):
       </div>
       <div class="ft-right">
         <div class="ft-card reveal d2">
-          <div class="ft-step"><i>2</i>從過去成功的認養中學習</div>
-          <em class="ft-src2">分析留養 2 年以上的配對，AI 學到：</em>
+          <div class="ft-step"><i>2</i>先用專家規則，再從真實結果學習</div>
+          <em class="ft-src2">第一版：收容所經驗＋退養原因研究訂規則；試辦累積留養結果後，改由 AI 學權重。例如：</em>
           <div class="ft-rule g"><b>很積極</b>×<b>需要細心照顧</b><span>→ 留養率高</span></div>
           <div class="ft-rule g"><b>常在家</b>×<b>需要陪伴</b><span>→ 留養率高</span></div>
           <div class="ft-rule r"><b>家裡熱鬧</b>×<b>怕吵</b><span>→ 退養風險高</span></div>

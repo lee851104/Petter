@@ -1,6 +1,11 @@
 # 照片辨識模型的原始資料（照片＋農業部 API 原始 JSON，約 275 MB）
 # 用 01_收容案/照片辨識模型/prepare_data.py 可重新下載
 01_收容案/照片辨識模型/data/
+01_收容案/照片辨識模型/colab_train/*.zip
+01_收容案/照片辨識模型/models/*/
+# 超過 GitHub 100 MB 上限的模型打包檔、YOLO 會自動下載的權重
+01_收容案/照片辨識模型/models/*.zip
+yolo11n.pt
 
 # Python
 __pycache__/

@@ -296,10 +296,11 @@ S[-1] = S[-1].replace('<div class="a-dn"><svg', '<div class="a-dn" style="transf
 # ===== 8 系統架構 =====
 def aruser(icon, name):
     return f'<div class="ar-ucol reveal d1"><div class="ar-user">{ic(icon,26,"#525E70")}<span>{name}</span></div><div class="ar-v"></div></div>'
-def arcol(icon, name, ai, hero=False, d=1):
+def arcol(icon, name, ai, hero=False, d=1, st=None):
     col = '#fff' if hero else '#DC2430'
+    stt = f'<div class="ar-st {st[0]}">{st[1]}</div>' if st else ''
     return (f'<div class="ar-col{" hero" if hero else ""} reveal d{d}"><div class="ar-fn"><span class="ar-fi">{ic(icon,34,col)}</span><b>{name}</b></div>'
-            f'<div class="ar-ai">{ic("spark",20,"#FFD27A")}<span>{ai}</span></div></div>')
+            f'<div class="ar-ai">{ic("spark",20,"#FFD27A")}<span>{ai}</span></div>{stt}</div>')
 S.append(f'''<section class="slide">
   {hdr(4,"AI 應用方法",'系統架構：<span class="red">4 大功能</span>，AI 在哪裡幫忙')}
   <div class="slide-body">
@@ -309,12 +310,12 @@ S.append(f'''<section class="slide">
         <div class="ar-users">{aruser("user","認養人")}{aruser("home","收容所")}{aruser("gov","政府")}{aruser("shop","企業")}</div>
         <div class="ar-platform"><div class="ar-ptag">相遇平台・手機網頁</div>
           <div class="ar-cols">
-            {arcol("clip","飼養前評估","OCR 健檢辨識・算分",d=1)}
-            {arcol("heart","雙向配對","特徵合拍度・推薦理由",True,2)}
-            {arcol("book","知識庫問答","RAG 檢索・附來源",d=3)}
-            {arcol("shield","送養後守護","文字判讀・風險三級",True,4)}
+            {arcol("clip","飼養前評估","OCR 健檢辨識・算分",d=1,st=("half","算分可操作・OCR 規劃中"))}
+            {arcol("heart","雙向配對","特徵合拍度・推薦理由",True,2,st=("half","可操作・權重為示範值"))}
+            {arcol("book","知識庫問答","RAG 檢索・附來源",d=3,st=("plan","示範題庫・RAG 規劃中"))}
+            {arcol("shield","送養後守護","文字判讀・風險三級",True,4,st=("live","已接 LLM 判讀"))}
           </div>
-          <div class="ar-human">{ic("check",24,"#0E8A7E")}每個 AI 結果都由<b>人確認</b>後才生效</div>
+          <div class="ar-human">{ic("check",24,"#0E8A7E")}每個 AI 結果都由<b>人確認</b>後才生效<span class="ar-leg">標籤＝目前完成度</span></div>
         </div>
         <div class="ar-flow"><i></i><i></i><i></i></div>
         <div class="ar-data reveal d4">
@@ -359,12 +360,12 @@ S.append(f'''<section class="slide">
   {hdr(5,"Demo／Prototype 展示",'已做出<span class="red">可實際操作的網頁原型</span>')}
   <div class="slide-body">
     <div class="dm-grid">
-      <div class="dm-tile reveal d1"><div class="dm-img" style="background-image:url({shot('demo0',1200)})"></div><div class="dm-cap">{ic("clip",28)}<b>飼養前評估・即時算分</b></div></div>
-      <div class="dm-tile reveal d2"><div class="dm-img" style="background-image:url({shot('demo2',1200)})"></div><div class="dm-cap">{ic("heart",28)}<b>雙向配對推薦</b></div></div>
-      <div class="dm-tile reveal d3"><div class="dm-img" style="background-image:url({shot('demo6',1200)})"></div><div class="dm-cap">{ic("book",28)}<b>知識庫問答</b></div></div>
+      <div class="dm-tile reveal d1"><div class="dm-img" style="background-image:url({shot('now_prep',1200)})"></div><div class="dm-cap">{ic("clip",28)}<b>準備評估・成本試算</b></div></div>
+      <div class="dm-tile reveal d2"><div class="dm-img" style="background-image:url({shot('now_find',1200)})"></div><div class="dm-cap">{ic("heart",28)}<b>雙向配對・真實收容照片</b></div></div>
+      <div class="dm-tile reveal d3"><div class="dm-img" style="background-image:url({shot('now_risk',1200)})"></div><div class="dm-cap">{ic("shield",28)}<b>送養後回報・LLM 判讀</b></div></div>
     </div>
     <div class="dm-row reveal d4">
-      <div class="dm-more"><em>另外還有</em><span>{ic("clip",24,"#525E70")}偏好問卷</span><span>{ic("chat",24,"#525E70")}AI 找寵物</span><span>{ic("flag",24,"#525E70")}申請與順位</span><span>{ic("shield",24,"#525E70")}送養後追蹤</span></div>
+      <div class="dm-more"><em>另外還有</em><span>{ic("chat",24,"#525E70")}一句話找寵物</span><span>{ic("flag",24,"#525E70")}申請與順位</span><span>{ic("book",24,"#525E70")}知識庫問答</span><span>{ic("alert",24,"#525E70")}求助分流</span></div>
       <div class="dm-video">{ic("play",30,"#fff")}<b>3 分鐘 Demo 影片</b><span>[影片連結]</span></div>
     </div>
   </div>
@@ -389,6 +390,7 @@ S.append(f'''<section class="slide">
       {urow("heart","配對方式","欄位篩選・先搶先贏","雙向 AI 配對・依序面談",2)}
       {urow("shield","送養後","送出即結案","回報＋風險預警＋重新媒合",3)}
     </div>
+    <div class="mx-prior reveal d3"><b>國外先例</b><span>美國 ASPCA「Meet Your Match」用個性評估＋色卡人工配對，ASPCA 公布堪薩斯人道協會<em>一個月內退養減半</em>；相遇再加上 AI 從留養結果學習、認養後追蹤</span></div>
     <div class="kb km reveal d4">
       <div class="kb-head"><em>試辦收容所</em><b>追蹤指標</b></div>
       <div class="kb-stats">
@@ -399,7 +401,7 @@ S.append(f'''<section class="slide">
       </div>
       <div class="kb-note">目標為收容所試辦暫定值，試辦後依實際數據校正｜現況 10% 為臺北市動物之家 30 天內退養率</div>
     </div>
-    <div class="m-feas reveal d4"><span class="m-fl">可行性</span><span>{ic("check",22,"#0E8A7E",3)}農業部 API 實測可連線</span><span>{ic("check",22,"#0E8A7E",3)}成熟模型，不需自建</span><span>{ic("check",22,"#0E8A7E",3)}7 個畫面已可操作</span></div>
+    <div class="m-feas reveal d4"><span class="m-fl">可行性</span><span>{ic("check",22,"#0E8A7E",3)}資料：農業部 API 實測可連線＋平台回報</span><span>{ic("check",22,"#0E8A7E",3)}技術：配對權重可解釋・文字用現成 LLM</span><span>{ic("check",22,"#0E8A7E",3)}驗證：1–2 間收容所試辦</span></div>
   </div>
   {footer(page="11")}
 </section>''')
@@ -457,6 +459,15 @@ S.append(f'''<section class="slide">
 
 EXTRA_CSS = '''
   /* ===== 相遇 additions ===== */
+  .ar-st { margin-top:10px; font-size:16px; font-weight:800; border-radius:999px; padding:4px 12px; white-space:nowrap; }
+  .ar-st.live { color:#0B7A6C; background:#E6F8F5; border:1px solid #A7E3D8; }
+  .ar-st.half { color:#B45309; background:#FFF6E9; border:1px solid #FCD39B; }
+  .ar-st.plan { color:#6B7280; background:#F4F6F9; border:1px solid #DCE3EC; }
+  .ar-leg { margin-left:14px; font-size:17px; font-weight:700; color:var(--dim); }
+  .mx-prior { margin-top:16px; display:flex; align-items:center; gap:16px; background:#fff; border:1px solid var(--border); border-left:6px solid #0E8A7E; border-radius:16px; padding:12px 20px; box-shadow:var(--shadow-card); }
+  .mx-prior b { flex:none; font-size:19px; font-weight:900; color:#0B7A6C; background:#E6F8F5; border-radius:999px; padding:4px 14px; }
+  .mx-prior span { font-size:19px; font-weight:600; color:var(--muted); line-height:1.4; }
+  .mx-prior em { font-style:normal; font-weight:900; color:var(--red); }
   .sm { display:grid; grid-template-columns:1fr 70px 1.15fr 70px 1fr; align-items:center; gap:0; }
   .sm-col { display:flex; flex-direction:column; gap:22px; }
   .sm-ar { display:grid; place-items:center; }

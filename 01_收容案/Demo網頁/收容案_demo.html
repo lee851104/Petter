@@ -167,7 +167,18 @@ main{padding:clamp(18px,3vw,40px);max-width:1240px;width:100%}
 .sec-div::after{content:"";flex:1;height:1px;background:var(--line)}
 .sec-div.ai-hd{color:var(--teal)}
 .ai-banner{display:none;align-items:center;gap:8px;margin-top:8px;padding:9px 13px;border-radius:12px;background:var(--teal);color:#fff;font-size:14px;font-weight:700}
-.ai-banner.on{display:flex}
+.ai-banner.on{display:flex;flex-wrap:wrap;justify-content:space-between}
+.ai-desc{display:none;margin-top:8px;padding:10px 13px;border-radius:12px;background:var(--ambersoft);border:1px solid var(--amber);color:var(--ink);font-size:14px;line-height:1.5}
+.ai-desc.on{display:block}
+.be-bar{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
+.be-hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:8px;gap:6px;flex-wrap:wrap}
+.be-st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.be-st.ok{background:var(--tealsoft);color:var(--teal);border-color:var(--teal)}
+.be-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.be-btns button{min-height:38px;padding:4px 6px;font-size:12.5px;font-weight:700;border-radius:10px;line-height:1.25}
+.be-btns button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bbox-box{position:absolute;border:3px solid #10b981;border-radius:10px;box-shadow:0 0 0 2px rgba(16,185,129,.25);pointer-events:none;z-index:3}
+.bbox-lbl{position:absolute;top:-24px;left:0;background:#10b981;color:#fff;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;white-space:nowrap}
 .conf{font-size:12px;border-radius:99px;padding:2px 9px;font-weight:700}
 .conf.h{background:var(--teal);color:#fff}.conf.l{background:var(--amber);color:#2a2220}
 .who img.thumb{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;border:1.5px solid var(--line)}
@@ -194,7 +205,15 @@ pre{background:var(--chip);border-radius:12px;padding:12px;font-size:13px;max-he
         <label class="btn" style="display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:0 16px;cursor:pointer">上傳照片<input type="file" accept="image/*" id="file" hidden></label>
         <button data-s="0">示範：橘貓</button><button data-s="1">示範：黑白犬</button><button data-s="2">示範：三花貓</button>
       </div>
-      <button class="btn teal" id="analyze" style="width:100%;margin-top:12px" disabled>AI 判讀照片</button>
+      <div class="be-bar">
+        <div class="be-hd"><span>🧠 選擇判讀模型引擎</span><span class="be-st" id="beStatus">檢查本機服務中…</span></div>
+        <div class="be-btns" id="beBtns">
+          <button type="button" data-be="siglip2" class="on">⚡ 地端高速<br><span style="font-weight:500;opacity:.8">YOLO+SigLIP2</span></button>
+          <button type="button" data-be="qwenvl">🧠 地端全能<br><span style="font-weight:500;opacity:.8">Qwen2.5-VL</span></button>
+          <button type="button" data-be="openai">☁️ 雲端基準<br><span style="font-weight:500;opacity:.8">OpenAI API</span></button>
+        </div>
+      </div>
+      <button class="btn teal" id="analyze" style="width:100%;margin-top:10px" disabled>AI 判讀照片</button>
       <ul class="steps" id="steps"><li>偵測動物與臉部位置</li><li>辨識種類、花色</li><li>推估年紀</li><li>檢查剪耳（結紮）標記</li><li>產生收容編號</li></ul>
       <p class="small mute" id="aiNote">上傳照片會送到影像辨識模型判讀（需先啟動本機模型服務）；示範照片為模擬結果。判讀結果一律由所內人員確認。</p>
     </div>
@@ -206,6 +225,7 @@ pre{background:var(--chip);border-radius:12px;padding:12px;font-size:13px;max-he
         <span class="lg-hum"><i></i>白框：所內人員觀察補完</span>
       </div>
       <div class="ai-banner" id="aiSummary"></div>
+      <div class="ai-desc" id="aiDesc"></div>
       <div id="aiZone">
         <div class="sec-div ai-hd">🤖 AI 影像自動判讀欄位</div>
         <div class="fields">
@@ -478,8 +498,30 @@ $('#fSh').innerHTML=SH.map((s,i)=>`<option value="${i}">${s}</option>`).join('')
 $('#fCoat').innerHTML='<option value="" disabled selected>— 等待 AI 判讀 —</option>'+COATS.map(c=>`<option>${c}</option>`).join('');
 $$('.seg[data-q=friendly],.seg[data-q=fierce]').forEach(s=>s.innerHTML=[1,2,3,4,5].map(n=>`<button data-v="${n}">${n}</button>`).join(''));
 let photoKind=null,sample=null,uploadFile=null,uploadPhotoUrl=null;
-/* 影像辨識模型服務（intake_model/server.py）；金鑰只在後端 */
-const MODEL_API='http://127.0.0.1:8000/predict';
+/* 影像辨識模型服務（照片辨識模型/server.py）；支援 siglip2 / qwenvl / openai 即時切換 */
+const MODEL_BASE='http://127.0.0.1:8000';
+let selectedBackend='siglip2';
+const BE_LABEL={siglip2:'⚡ 地端高速 SigLIP2',qwenvl:'🧠 地端全能 Qwen2.5-VL',openai:'☁️ 雲端基準 OpenAI'};
+$$('#beBtns button').forEach(b=>b.onclick=()=>{
+  selectedBackend=b.dataset.be;
+  $$('#beBtns button').forEach(x=>x.classList.toggle('on',x===b));
+  toast('已切換判讀引擎：'+BE_LABEL[selectedBackend]);
+});
+async function checkServer(){
+  const el=$('#beStatus');if(!el)return;
+  try{
+    const r=await fetch(MODEL_BASE+'/models',{signal:AbortSignal.timeout(2500)});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    const inst=(d.profiles||[]).filter(p=>p.installed).map(p=>p.backend);
+    el.textContent='🟢 本機服務已連線'+(inst.length?'（'+inst.join(' / ')+'）':'');
+    el.classList.add('ok');
+  }catch{
+    el.textContent='⚪ 未啟動 server.py（將退回模擬）';
+    el.classList.remove('ok');
+  }
+}
+checkServer();
 const FIELD_EL={
   kind:['#fKind','#cKind','#boxKind','種類'],
   coat:['#fCoat','#cCoat','#boxCoat','花色'],
@@ -490,12 +532,30 @@ function clearAIState(resetValues=false){
   ['#cKind','#cCoat','#cAge','#cSize','#cNeut'].forEach(s=>$(s).innerHTML='');
   ['#boxKind','#boxCoat','#boxAge','#boxSize','#qNeut'].forEach(s=>{const e=$(s);if(e)e.classList.remove('ai-auto','ai-check')});
   const sm=$('#aiSummary');if(sm){sm.classList.remove('on');sm.textContent=''}
+  const ds=$('#aiDesc');if(ds){ds.classList.remove('on');ds.textContent=''}
+  $$('#photo .bbox-box').forEach(b=>b.remove());
   if(resetValues){['#fKind','#fCoat','#fAge','#fSize'].forEach(s=>$(s).value='')}
+}
+function drawBbox(bbox,label){
+  $$('#photo .bbox-box').forEach(b=>b.remove());
+  if(!Array.isArray(bbox)||bbox.length!==4)return;
+  const img=$('#photo img');if(!img||!img.naturalWidth)return;
+  const box=$('#photo'),cw=box.clientWidth,ch=box.clientHeight,nw=img.naturalWidth,nh=img.naturalHeight;
+  const scale=Math.max(cw/nw,ch/nh),rw=nw*scale,rh=nh*scale,ox=(cw-rw)/2,oy=(ch-rh)/2;
+  const [x,y,w,h]=bbox;
+  const el=document.createElement('div');el.className='bbox-box';
+  el.style.left=Math.max(2,ox+x*scale)+'px';
+  el.style.top=Math.max(2,oy+y*scale)+'px';
+  el.style.width=Math.min(cw-4,w*scale)+'px';
+  el.style.height=Math.min(ch-4,h*scale)+'px';
+  el.innerHTML=`<span class="bbox-lbl">🎯 ${label||'YOLO 偵測'}</span>`;
+  box.appendChild(el);
 }
 async function callModel(file){
   const fd=new FormData();fd.append('file',file);
-  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),30000);
-  try{const r=await fetch(MODEL_API,{method:'POST',body:fd,signal:ctl.signal});
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),120000);
+  const qs=`?backend=${encodeURIComponent(selectedBackend)}${selectedBackend==='qwenvl'?'&describe=true':''}`;
+  try{const r=await fetch(MODEL_BASE+'/predict'+qs,{method:'POST',body:fd,signal:ctl.signal});
     if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||('HTTP '+r.status));return await r.json()}
   finally{clearTimeout(t)}
 }
@@ -549,8 +609,16 @@ $('#analyze').onclick=()=>{
     chkNames.push('剪耳結紮');
     const sm=$('#aiSummary');
     if(sm){
-      sm.innerHTML=`<span>🤖 AI 判讀完成｜<b>直接填好 ${autoNames.length} 欄</b>（${autoNames.join('、')}）・<b>預填 ${chkNames.length} 欄</b>請人員確認</span>`;
+      const lat=r.latency_ms?`・${Math.round(r.latency_ms)} ms`:'';
+      const beTxt=BE_LABEL[r.backend||selectedBackend]||(r.model_version||'AI');
+      sm.innerHTML=`<span>🤖 AI 判讀完成｜<b>直接填好 ${autoNames.length} 欄</b>（${autoNames.join('、')||'無'}）・<b>預填 ${chkNames.length} 欄</b>請確認</span><span style="font-size:12.5px;opacity:.92">${beTxt}${lat}</span>`;
       sm.classList.add('on');
+    }
+    if(r.bbox){drawBbox(r.bbox,`${r.fields.kind.value}（${Math.round(r.fields.kind.confidence*100)}%）`)}
+    const ds=$('#aiDesc');
+    if(ds&&r.description){
+      ds.innerHTML=`<b>✨ AI 外觀特色摘要（認養小卡用）：</b>${r.description}`;
+      ds.classList.add('on');
     }
     sample={kind:r.fields.kind.value,coat:r.fields.coat.value,age:r.fields.age.value,ear:'',name:'',upload:1,model:r.model_version};
     $('#fName').value='';

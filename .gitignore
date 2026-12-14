@@ -22,3 +22,8 @@ Thumbs.db
 desktop.ini
 .DS_Store
 ~$*
+
+# 影片製作暫存
+00_影片製作/_tmp/
+00_影片製作/__pycache__/
+**/_render_*.mp4

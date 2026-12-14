@@ -347,7 +347,7 @@ function petSVG(p,size){
 }
 
 /* ---------- AI 特徵關聯（概念延伸自 receipt 專案） ----------
-   人與牠的特徵不同；AI 從過去成功認養（留養 2 年以上）學出「哪種人 × 哪種牠」會成功＝權重 W。 */
+   人與牠的特徵不同；權重 W 第一版依收容所經驗＋退養原因研究訂定（專家規則、示範值），試辦累積留養結果後改由 AI 學習。 */
 const AF=[{k:'積極度',hi:'很積極',lo:'較被動'},{k:'飼養經驗',hi:'有經驗',lo:'新手'},{k:'在家時間',hi:'常在家',lo:'常不在家'},{k:'經濟餘裕',hi:'預算充裕',lo:'預算有限'},{k:'居住空間',hi:'空間大',lo:'空間小'},{k:'家裡熱鬧度',hi:'家裡熱鬧',lo:'家裡安靜'},{k:'運動習慣',hi:'愛出門',lo:'偏宅'},{k:'做功課',hi:'認真做功課',lo:'還沒做功課'}];
 const PF=[{k:'親人程度',hi:'很親人',lo:'慢熟'},{k:'活動量',hi:'活動量大',lo:'活動量小'},{k:'陪伴需求',hi:'很需要陪伴',lo:'待得住'},{k:'照護難度',hi:'需要細心照顧',lo:'好照顧'},{k:'醫療需求',hi:'有醫療需求',lo:'很健康'},{k:'怕吵程度',hi:'怕吵',lo:'不怕吵'}];
 const W=[[0,3,.7],[0,4,.4],[0,0,.2],[1,3,.9],[1,5,.3],[2,2,1],[3,4,.8],[4,1,.6],[5,5,-1],[5,0,.4],[6,1,.9],[7,3,.5]];
@@ -395,7 +395,7 @@ const fitOf=(a,b)=>pair(a,b).pct,fit=p=>fitOf(meVec(),p.f);
 const side=(F,v)=>v>=0?F.hi:F.lo;
 function why(a,b){const ps=pair(a,b).ps.sort((x,y)=>y.c-x.c);return ps[0].c>.05?`你${side(AF[ps[0].i],a[ps[0].i])} × 牠${side(PF[ps[0].j],b[ps[0].j])}`:'沒有特別強的關聯';}
 const shelterRank=p=>[...ADOPTERS.map(a=>fitOf(a.f,p.f)),fit(p)].sort((a,b)=>b-a).indexOf(fit(p))+1;
-const pnote=p=>p.c>0?'加分｜過去這樣配，留養率高':p.w<0?'扣分｜這樣配容易退養':'扣分｜牠需要的，你目前比較少';
+const pnote=p=>p.c>0?'加分｜專家規則：這樣配留養率較高':p.w<0?'扣分｜這樣配容易退養':'扣分｜牠需要的，你目前比較少';
 const TIPS={0:'多完成幾項加分',1:'上政府的飼養課程',3:'重新試算每月預算',7:'完成知識測驗'};
 function bez(x1,y1,x2,y2,t){const m=(x1+x2)/2,u=1-t;return [u*u*u*x1+3*u*u*t*m+3*u*t*t*m+t*t*t*x2,u*u*u*y1+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y2];}
 function linksSVG(a,b,pet){
@@ -447,7 +447,7 @@ function renderPrep(){
     ${S.signed?`<div class="note ok">✔ 已由 <b>${esc(S.signed)}</b> 簽署　<a href="#" data-act="unsign" style="color:var(--red);font-weight:800">取消簽署</a></div>`
      :`<div class="row"><input type="text" id="sign" maxlength="20" placeholder="${allC?'輸入姓名（至少 2 個字）':'先勾選上面 4 項'}" ${allC?'':'disabled'} style="max-width:240px"><button class="btn" id="signBtn" data-act="sign" disabled>簽署</button></div>`}`;
   $('#p-prep').innerHTML=`
-  <div class="card"><h3>認養人分數 <small>多人申請時用來排順位</small></h3>
+  <div class="card"><h3>認養人分數 <small>算進合拍度，提高申請順位</small></h3>
     <div class="row" style="gap:18px;flex-wrap:nowrap"><div class="ring"><svg width="132" height="132" style="transform:rotate(-90deg)"><circle cx="66" cy="66" r="56" fill="none" stroke="#FFF1EA" stroke-width="14"/><circle cx="66" cy="66" r="56" fill="none" stroke="#E8602F" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*t/100} ${C}"/></svg><div><b>${t}</b><span class="sub">/ 100</span></div></div>
       <div class="sub" style="font-size:14px"><b style="color:var(--navy)">分數低不會被拒絕。</b><br>點下面的項目，做了就加分。</div></div>
     <div class="bonus">${BONUS.map(([k,n,max])=>{const on=k==='quiz'?quizN()===3:S.bonus[k];return `<button class="bn ${on?'on':''}" data-act="bonus" data-v="${k}"><i>${on?'✔':''}</i><b>${n}</b><span>${k==='quiz'&&!on?'作答 →':'+'+(k==='quiz'?bonusPt(k):max)}</span></button>`;}).join('')}</div>
@@ -515,7 +515,7 @@ function scorePanel(){
   const apps=S.apps.filter(a=>a.st==='open'||a.st==='ranked').map(a=>`<span>${byId(a.pid)?.name||''}：第 ${rankOf(a)} 順位</span>`).join('');
   openModal(`<h2 style="margin-bottom:-4px">認養人分數</h2>
   <div class="sp-top"><div class="sp-ring"><svg width="88" height="88" style="transform:rotate(-90deg)"><circle cx="44" cy="44" r="37" fill="none" stroke="#FFF1EA" stroke-width="11"/><circle cx="44" cy="44" r="37" fill="none" stroke="#E8602F" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*Math.min(t,100)/100} ${C}"/></svg><div><b>${t}</b><span>/ 100</span></div></div>
-    <div style="flex:1"><b style="color:var(--navy);font-size:15px">分數低不會被拒絕</b><div class="sub" style="font-size:13.5px">多人申請同一隻時，用分數排順位。還能再拿 <b style="color:var(--brand-d)">+${left}</b> 分。</div><div class="sp-bar">${bar}</div></div></div>
+    <div style="flex:1"><b style="color:var(--navy);font-size:15px">分數低不會被拒絕</b><div class="sub" style="font-size:13.5px">分數會算進你的「積極度」特徵，提高合拍度與申請順位。還能再拿 <b style="color:var(--brand-d)">+${left}</b> 分。</div><div class="sp-bar">${bar}</div></div></div>
   <div class="sp-sec"><h3>⬆️ 怎麼再加分<small>點一下，直接去做</small></h3><div class="sp-gain">${tiles}</div></div>
   <div class="sp-sec"><h3>🏁 我的排名<small>贏過 <b style="color:var(--navy)">${beat}%</b> 的申請人・同期 ${n} 位（示範）</small></h3>
     <div class="sp-rank"><div class="sp-pos"><b>${rk}</b><span>/ ${n} 名</span></div>
@@ -578,7 +578,7 @@ function showPet(p){
       <div class="pm-r"><h4>🏠 收容所也收到這份推薦</h4><div class="sub">最適合「${p.name}」的認養人</div>
         <div class="rk">${ranks.map((r,i)=>`<div class="rk-row ${r.me?'me':''}"><span class="n">${i+1}</span><span class="nm">${r.n}${r.note?`<small>${r.note}</small>`:''}</span><div class="bar2"><div style="width:${r.f}%"></div></div><b>${r.f}%</b></div>`).join('')}</div>
         <div class="rk-me">你排第 <b>${myRank}</b> 名<span class="sub">／${ranks.length} 位</span></div>
-        <div class="tip">人和牠的特徵不一樣，AI 從留養 2 年以上的成功案例，學出「哪種人配哪種牠」最常成功。</div></div>
+        <div class="tip">人和牠的特徵不一樣。第一版先用收容所經驗＋退養原因研究訂規則（權重為示範值）；試辦累積留養結果後，改由 AI 學出「哪種人配哪種牠」最常成功。</div></div>
     </div>
     <div class="btns"><button class="btn ghost" data-act="close">關閉</button><button class="btn ${st.cls}" data-act="apply" data-v="${p.id}">${st.label}</button></div>`,true);
 }
@@ -601,15 +601,15 @@ function applyFor(p){
   if(st.cls==='done'){go('apply');return;}
   if(!eligible()){openModal(`<h2>🔒 還差 ${missing().length} 步才能申請</h2><p>申請「${p.name}」之前，請先完成：<b>${missing().map(m=>m[1]).join('、')}</b>（約 2 分鐘）。</p><div class="btns"><button class="btn ghost" data-act="close">稍後</button><button class="btn" data-act="toPrep">現在去做</button></div>`);return;}
   if(st.label==='已滿 3 隻'){openModal(`<h2>同時最多申請 3 隻</h2><p>等其中一筆結束或撤回後，就能再申請。</p><div class="btns"><button class="btn" data-act="tab" data-v="apply">看我的申請</button></div>`);return;}
-  confirm_(`申請認養「${p.name}」？`,`接下來有 <b>7 天申請期</b>，期滿依認養人分數排順位（你目前 ${total()} 分）。不是先搶先贏，也可以隨時撤回。`,'確定申請',()=>{
-    const others=[34,52,18,71,45].slice(0,1+p.id%3).map((s,i)=>({n:['王','陳','林','張','黃'][(p.id+i)%5]+'○○',s}));
+  confirm_(`申請認養「${p.name}」？`,`接下來有 <b>7 天申請期</b>，期滿依合拍度＋必做完成度排順位（你和「${p.name}」目前 ${fit(p)}% 合拍）。不是先搶先贏，也可以隨時撤回。`,'確定申請',()=>{
+    const others=ADOPTERS.map(a=>({n:a.name,s:fitOf(a.f,p.f)})).sort((x,y)=>y.s-x.s); // 同期申請人＝收容所端推薦名單，s 為合拍度（必做都已完成）
     S.apps.push({pid:p.id,st:'open',others,out:0});go('apply');toast(`✔ 已申請 ${p.name}`);});
 }
 const STAGES=['open','ranked','offer','interview','adopted'],STAGE_T=['7 天申請期','排順位','48 小時回覆','面談','回家了'];
-const rankOf=a=>[...a.others.slice(a.out).map(o=>o.s),total()].sort((x,y)=>y-x).indexOf(total())+1;
+const rankOf=a=>{const me=fit(byId(a.pid));return a.others.slice(a.out).filter(o=>o.s>me).length+1;}; // 依合拍度排順位
 function advance(i){
   const a=S.apps[i],p=byId(a.pid);
-  if(a.st==='open'){a.st=rankOf(a)===1?'offer':'ranked';toast(a.st==='offer'?'申請期結束，你是第 1 順位！':'申請期結束，已依分數排好順位');}
+  if(a.st==='open'){a.st=rankOf(a)===1?'offer':'ranked';toast(a.st==='offer'?'申請期結束，你是第 1 順位！':'申請期結束，已依合拍度排好順位');}
   else if(a.st==='ranked'){a.out++;if(rankOf(a)===1){a.st='offer';toast('前一位放棄了，輪到你！');}else toast('前一位逾時，順位往前一名');}
   else if(a.st==='offer')a.st='interview';
   else if(a.st==='interview'){a.st='adopted';S.adopted=p.id;S.reports=[];toast(`🎉 ${p.name} 回家了！`);}
@@ -628,7 +628,7 @@ function renderApply(){
      :`<div class="card" style="min-height:300px"><div class="empty"><div class="big">📮</div><b>還沒有申請</b><span>${eligible()?'到「找到牠」挑一隻按「申請」':'要先完成「準備評估」的 2 件事'}</span><button class="btn" data-act="${eligible()?'tab':'toPrep'}" data-v="find">${eligible()?'去找到牠 →':'先完成準備評估 →'}</button></div></div>`}
   </div>
   <div class="card"><h3>不是先搶先贏</h3>
-    ${[['7 天','申請期','期間內申請都一樣'],['分數','排順位','依認養人分數高低'],['48h','回覆','輪到你時 48 小時內回覆'],['3 隻','上限','同時最多申請 3 隻']].map(([n,b,s])=>`<div class="rule"><div class="n">${n}</div><div><b>${b}</b><span class="sub">${s}</span></div></div>`).join('')}
+    ${[['7 天','申請期','期間內申請都一樣'],['合拍','排順位','依合拍度＋必做完成度'],['48h','回覆','輪到你時 48 小時內回覆'],['3 隻','上限','同時最多申請 3 隻']].map(([n,b,s])=>`<div class="rule"><div class="n">${n}</div><div><b>${b}</b><span class="sub">${s}</span></div></div>`).join('')}
     <div class="note">申請中：<b>${act} / 3</b> 隻</div>
   </div>`;
 }
@@ -756,7 +756,7 @@ function closeModal(){$('#modal').classList.remove('on');}
 let okFn=null;
 function confirm_(t,b,ok,fn,danger){okFn=fn;openModal(`<h2>${t}</h2><p>${b}</p><div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn" style="${danger?'background:var(--red)':''}" data-act="ok">${ok}</button></div>`);}
 function howTo(){openModal(`<h2>👋 歡迎使用「相遇」</h2><p>認養只有 4 步，上方會標出<b style="color:var(--brand-d)">「下一步」</b>：</p>
-  <div class="flow4"><div><span>📋</span><b>① 準備評估</b>試算＋簽承諾</div><div><span>💞</span><b>② 找到牠</b>AI 雙向配對</div><div><span>📮</span><b>③ 申請</b>依分數排順位</div><div><span>🏠</span><b>④ 回家後</b>回報與求助</div></div>
+  <div class="flow4"><div><span>📋</span><b>① 準備評估</b>試算＋簽承諾</div><div><span>💞</span><b>② 找到牠</b>AI 雙向配對</div><div><span>📮</span><b>③ 申請</b>依合拍度排順位</div><div><span>🏠</span><b>④ 回家後</b>回報與求助</div></div>
   <div class="note">💬 有飼養問題？右下角<b>「問問題」</b>隨時可以點開。</div>
   <div class="btns"><button class="btn ghost" data-act="quick">⚡ 快速體驗</button><button class="btn" data-act="close">從第 1 步開始</button></div>`);}
 function quick(){Object.assign(S,{bonus:{reg:true,health:true,vol:true,course:false,ins:false},quiz:{0:0,1:1,2:1},signed:'示範使用者',budget:4500,open:null});COMMITS.forEach((_,i)=>S.commit[i]=true);S.cost.done=true;

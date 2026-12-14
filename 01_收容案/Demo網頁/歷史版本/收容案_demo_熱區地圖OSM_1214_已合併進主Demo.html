@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>收容助手 Demo・台灣熱區地圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+/* 完全延續 收容案_demo.html 的配色、字體、深淺色模式與元件風格 */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f1,#191413);--panel:light-dark(#fff,#241d1b);--ink:light-dark(#2a2220,#f3ece6);--mute:light-dark(#76695f,#b5a79c);--line:light-dark(#eadfd3,#3a2f2b);--red:#c8443b;--redsoft:light-dark(#fbe9e6,#3d2422);--teal:#2f7d74;--tealsoft:light-dark(#e3f1ee,#1d3532);--amber:#e9a23b;--ambersoft:light-dark(#fdf1dc,#3a2e1a);--chip:light-dark(#f4ece3,#2f2623)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 13px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn.teal{background:var(--teal);border-color:var(--teal)}
+.mute{color:var(--mute)}.small{font-size:12.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--chip);margin:2px 4px 2px 0;white-space:nowrap}
+
+/* 側邊欄與主工作區：桌面版單屏 100vh 免上下捲動 */
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);height:100vh;overflow:hidden}
+.side{background:var(--red);color:#fff;padding:16px 12px;height:100vh;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.brand{font-weight:900;font-size:20px;padding:0 10px 4px}
+.brand small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.nav a,.nav button.nav-item{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;min-height:38px;font-size:14.5px;opacity:.85;background:transparent;border:0;width:100%;text-align:left}
+.nav a:hover,.nav button.nav-item:hover{background:rgba(255,255,255,.12);opacity:1}
+.nav a.on{background:#fff;color:var(--red);opacity:1;font-weight:700}
+.side-sec{margin-top:10px;padding:10px 8px 0;border-top:1px solid rgba(255,255,255,.2)}
+.side-sec .lbl{font-size:12px;opacity:.78;margin-bottom:5px}
+.jump-list{display:flex;flex-direction:column;gap:4px}
+.jump-list button{min-height:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:12.5px;text-align:left}
+.jump-list button:hover{background:rgba(255,255,255,.22)}
+.side .foot{margin-top:auto;font-size:11.5px;opacity:.75;padding:8px 10px 0;line-height:1.4}
+
+main{padding:14px 22px 14px;width:100%;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+main>section{display:flex;flex-direction:column;flex:1;min-height:0}
+.head{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex:none}
+.head h2{font-size:clamp(22px,2.2vw,28px);font-weight:900}
+.head p{margin:3px 0 0;color:var(--mute);font-size:13.5px}
+
+/* 熱區地圖控制列與雙欄自適應高度 */
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.filt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.legend{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--mute);flex-wrap:wrap;margin-left:auto}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.legend i.dot{width:11px;height:11px;border-radius:99px;vertical-align:-1px}
+.legend i.dot.yu{background:var(--red);border:1.5px solid #fff;box-shadow:0 0 0 1px var(--red)}
+.legend i.dot.au{background:var(--amber);border:1.5px solid #2a2220}
+.legend i.dot.ok{background:#fff;border:2.5px solid var(--teal)}
+.maptools{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:10px;flex:none}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);grid-template-rows:minmax(0,1fr);gap:14px;flex:1;min-height:0;align-items:stretch}
+.map-pane{display:flex;flex-direction:column;min-height:0;height:100%}
+.side-pane{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%;overflow:hidden}
+
+/* 真實地圖容器自動填滿剩餘高度 */
+.mapframe{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--chip);flex:1;min-height:0}
+#osmMap{width:100%;height:100%;z-index:1}
+#osmMap.adding,#osmMap.adding .leaflet-interactive{cursor:crosshair !important}
+
+.map-subbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex:none}
+.map-base-toggle{position:absolute;top:12px;right:12px;z-index:500;display:inline-flex;gap:3px;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.map-base-toggle button{min-height:32px;font-size:13px;padding:0 12px;border-radius:9px;border:0;background:transparent;color:var(--mute);font-weight:500}
+.map-base-toggle button:hover{background:var(--chip);color:var(--ink)}
+.map-base-toggle button.on{background:var(--red);color:#fff;font-weight:700}
+
+/* 地圖上自訂中心點與聚集點 */
+.center-dot{width:16px;height:16px;border-radius:99px;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 4px rgba(200,68,59,.3),0 2px 6px rgba(0,0,0,.35)}
+.pub-badge{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:99px;background:rgba(200,68,59,.9);color:#fff;font-size:18px;font-weight:900;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none}
+.heat-num{display:flex;align-items:center;justify-content:center;border-radius:99px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff;background:rgba(42,34,32,.86);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s}
+.heat-num:hover{transform:scale(1.12)}
+.heat-num.hi{background:#b91c1c}
+.heat-num.mid{background:#d97706}
+
+/* 右側簡潔分析卡片 + 固定高度內捲動物清單 */
+#analysisCard{flex:none}
+#listCard{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#listTitle{flex:none}
+#listBody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-top:8px}
+.score-row{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--redsoft)}
+.score-row.mid{background:var(--ambersoft)}
+.score-row.low{background:var(--tealsoft)}
+.score-num{font-size:34px;font-weight:900;line-height:1;color:var(--red);font-variant-numeric:tabular-nums;flex:none}
+.score-row.mid .score-num{color:#b07514}
+.score-row.low .score-num{color:var(--teal)}
+.bars{display:grid;gap:4px;margin-top:10px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.4em;gap:8px;align-items:center;font-size:12.5px}
+.bar div{height:7px;border-radius:9px;background:var(--chip);overflow:hidden}
+.bar div i{display:block;height:100%;border-radius:9px;transition:width .3s}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* 動物卡片清單（在固定欄位內獨立捲動，整體頁面保持單頁） */
+.sight{list-style:none;padding:0 4px 0 0;margin:0;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.sight::-webkit-scrollbar{width:6px}
+.sight::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.sight li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px}
+.sight li:last-child{border-bottom:0}
+.sight svg{width:34px;height:34px;flex:none}
+.sight button{min-height:32px;font-size:12.5px;padding:0 10px;margin-left:auto;white-space:nowrap}
+.sight li.hi{background:var(--ambersoft);border-radius:10px;padding:6px 6px}
+
+@media(max-width:960px){
+  html,body{height:auto;overflow:auto}
+  .app{grid-template-columns:1fr;height:auto;overflow:visible}
+  .side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:8px;overflow-x:auto;z-index:1000}
+  .brand{font-size:16px;white-space:nowrap;flex:none}
+  .brand small,.side .foot,.side-sec{display:none}
+  .nav{display:flex;gap:4px;flex:none}
+  .nav a{white-space:nowrap;flex:none}
+  main{height:auto;overflow:visible;padding:14px}
+  .mapwrap{grid-template-columns:1fr;grid-template-rows:auto}
+  .mapframe{height:420px;flex:none}
+  .legend{margin-left:0}
+  #listCard{height:340px;flex:none}
+}
+@media(max-height:580px){
+  html,body{height:auto;overflow:auto}
+  .app,main{height:auto;overflow:visible}
+  .mapwrap{grid-template-rows:auto}
+  .mapframe{height:440px;flex:none}
+  #listCard{height:340px;flex:none}
+}
+
+.leaflet-popup-content{font:14px/1.45 "Noto Sans TC",sans-serif;color:#2a2220;margin:10px 12px}
+.pop-row{display:flex;align-items:center;gap:10px}
+.pop-row svg{width:38px;height:38px;flex:none}
+
+#toast{position:fixed;right:20px;bottom:20px;max-width:380px;background:#2a2220;color:#fff;padding:14px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(140%);transition:transform .3s;z-index:2000;font-size:15px}
+#toast.on{transform:none}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">收容助手<small>AI for Pets・收容案 Demo</small></div>
+    <nav class="nav">
+      <a href="收容案_demo.html#dispatch">⭐ AI 志工派工</a>
+      <a href="收容案_demo.html#intake">拍照快速建檔</a>
+      <a href="收容案_demo.html#vet">獸醫待辦</a>
+      <a href="#map" class="on">熱區地圖・TNR</a>
+      <a href="收容案_demo.html#animals">犬貓檔案與評分</a>
+      <a href="收容案_demo.html#longstay">長期待認養專區</a>
+      <a href="收容案_demo.html#gov">政府儀表板</a>
+    </nav>
+    <div class="side-sec">
+      <div class="lbl">快速跳轉視角</div>
+      <div class="jump-list">
+        <button id="twViewBtn" type="button">🗺️ 全台灣熱區總覽</button>
+        <button data-jump="25.058544,121.613743,台北・南港軟體園區（三重路19-11號）" type="button">台北・南港軟體園區</button>
+        <button data-jump="25.0422,121.5005,台北・萬華大稻埕" type="button">台北・萬華大稻埕</button>
+        <button data-jump="24.1670,120.6400,台中・西屯筏子溪" type="button">台中・西屯筏子溪</button>
+        <button data-jump="22.6245,120.2855,高雄・鹽埕愛河" type="button">高雄・鹽埕愛河</button>
+      </div>
+    </div>
+    <div class="foot">真實底圖：內政部國土測繪中心臺灣通用電子地圖與正射影像。動物點位為示範資料。</div>
+  </aside>
+
+  <main>
+    <section>
+      <div class="head">
+        <h2>流浪犬貓熱區地圖</h2>
+        <div class="legend">
+          <span><i class="dot yu"></i>幼年未結紮</span>
+          <span><i class="dot au"></i>成年未結紮</span>
+          <span><i class="dot ok"></i>已結紮（剪耳）</span>
+        </div>
+      </div>
+
+      <div class="maptools">
+        <div class="filt" id="roleSeg">
+          <button data-r="pro" class="on" type="button">收容所／政府</button>
+          <button data-r="pub" type="button">一般民眾（500m）</button>
+        </div>
+        <button class="btn" id="addSight" type="button" disabled>＋ 模擬通報</button>
+        <button id="twTopBtn" type="button">全台熱區</button>
+        <button id="clearBtn" type="button">重設</button>
+      </div>
+
+      <div class="mapwrap">
+        <div class="map-pane">
+          <div class="mapframe">
+            <div class="map-base-toggle" id="baseSeg" role="group" aria-label="切換地圖底圖">
+              <button data-b="nlsc" class="on" type="button">電子地圖</button>
+              <button data-b="photo" type="button">正射影像</button>
+            </div>
+            <div id="osmMap" role="region" aria-label="台灣流浪犬貓熱區電子地圖"></div>
+          </div>
+        </div>
+
+        <div class="side-pane">
+          <div class="card" id="analysisCard">
+            <h3>點選地圖任一位置</h3>
+            <p class="small mute" style="margin:8px 0 0">尚未選擇分析點。點擊左側台灣地圖上的任意地點（或點選側欄的示範點），即會在該處展開半徑 500 公尺的街頭犬貓熱區與結紮優先分析。</p>
+          </div>
+          <div class="card" id="listCard" style="display:none">
+            <h3 id="listTitle">周圍 500 公尺登記動物</h3>
+            <div id="listBody" class="small mute"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const toast = t => {
+    const e = $('#toast');
+    e.textContent = t;
+    e.classList.add('on');
+    clearTimeout(e._t);
+    e._t = setTimeout(() => e.classList.remove('on'), 3600);
+  };
+
+  /* ---------- 沿用收容案_demo.html 花色與頭像 ---------- */
+  const COATS = ['橘','黑','白','虎斑','三花','黑白','棕','灰'];
+  const CC = {黑:'#2b2626',白:'#f3efe7',橘:'#e58d3a',虎斑:'#a3825a',三花:'#f3efe7',黑白:'#f3efe7',棕:'#8a5a3b',灰:'#8e9096'};
+
+  function avatar(kind, coat) {
+    const c = CC[coat] || '#ccc', eye = coat === '黑' ? '#f2c84b' : '#1d1a18';
+    const uid = kind + coat + Math.floor(Math.random()*1e6);
+    const ears = kind === '貓'
+      ? `<polygon points="22,44 28,10 48,32" fill="${coat==='三花'?'#e58d3a':c}"/><polygon points="78,44 72,10 52,32" fill="${coat==='三花'?'#2b2626':c}"/>`
+      : `<ellipse cx="22" cy="52" rx="11" ry="22" transform="rotate(18 22 52)" fill="${coat==='黑白'?'#2b2626':c}"/><ellipse cx="78" cy="52" rx="11" ry="22" transform="rotate(-18 78 52)" fill="${coat==='黑白'?'#2b2626':c}"/>`;
+    let p = '';
+    if (coat === '三花') p = `<circle cx="36" cy="44" r="13" fill="#e58d3a"/><circle cx="66" cy="70" r="11" fill="#2b2626"/>`;
+    if (coat === '黑白') p = `<circle cx="63" cy="46" r="15" fill="#2b2626"/>`;
+    if (coat === '虎斑') p = `<path d="M42 32v10M50 30v12M58 32v10" stroke="#6b4f30" stroke-width="4" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--chip)"/>${ears}<clipPath id="h${uid}"><circle cx="50" cy="58" r="30"/></clipPath><circle cx="50" cy="58" r="30" fill="${c}" stroke="rgba(0,0,0,.12)"/><g clip-path="url(#h${uid})">${p}</g><circle cx="40" cy="56" r="4" fill="${eye}"/><circle cx="60" cy="56" r="4" fill="${eye}"/><ellipse cx="50" cy="67" rx="5" ry="3.5" fill="#d9776d"/></svg>`;
+  }
+
+  /* ---------- 初始化真實台灣電子地圖（預設中心：臺北市南港區三重路19之11號） ---------- */
+  const DEFAULT_CENTER = [25.058544, 121.613743];
+  const DEFAULT_ZOOM = 13;
+  const TW_CENTER = [23.75, 120.95];
+  const TW_ZOOM = 7.75;
+  const map = L.map('osmMap', {
+    center: DEFAULT_CENTER,
+    zoom: DEFAULT_ZOOM,
+    zoomSnap: 0.25
+  });
+
+  const baseLayers = {
+    nlsc: L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/EPSG:3857/{z}/{y}/{x}', {
+      maxZoom: 19, minZoom: 6, attribution: '&copy; 內政部國土測繪中心 臺灣通用電子地圖'
+    }),
+    photo: L.tileLayer('https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/EPSG:3857/{z}/{y}/{x}', {
+      maxZoom: 19, minZoom: 6, attribution: '&copy; 內政部國土測繪中心 臺灣正射影像'
+    })
+  };
+  let curBase = 'nlsc';
+  baseLayers.nlsc.addTo(map);
+
+  const twHeatLayer = L.layerGroup().addTo(map);
+  const probeLayer = L.layerGroup().addTo(map);
+
+  /* ---------- 平滑均勻的高斯熱力圖圖層（Canvas 連續漸層著色，無生硬圓圈邊界） ---------- */
+  function buildRamp(isPhoto) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 1;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 256, 0);
+    if (isPhoto) {
+      g.addColorStop(0.0, 'rgba(0,0,0,0)');
+      g.addColorStop(0.22, 'rgba(56,189,248,0.45)');
+      g.addColorStop(0.45, 'rgba(250,204,21,0.68)');
+      g.addColorStop(0.72, 'rgba(251,113,53,0.82)');
+      g.addColorStop(1.0, 'rgba(239,35,60,0.92)');
+    } else {
+      g.addColorStop(0.0, 'rgba(0,0,0,0)');
+      g.addColorStop(0.20, 'rgba(246,217,140,0.42)');
+      g.addColorStop(0.48, 'rgba(238,148,68,0.62)');
+      g.addColorStop(0.75, 'rgba(214,72,56,0.78)');
+      g.addColorStop(1.0, 'rgba(153,22,22,0.88)');
+    }
+    x.fillStyle = g;
+    x.fillRect(0, 0, 256, 1);
+    return x.getImageData(0, 0, 256, 1).data;
+  }
+
+  const RAMP_MAP = buildRamp(false);
+  const RAMP_PHOTO = buildRamp(true);
+
+  const SmoothHeatLayer = L.Layer.extend({
+    onAdd(m) {
+      this._map = m;
+      const cv = this._cv = L.DomUtil.create('canvas', 'leaflet-zoom-animated');
+      cv.style.position = 'absolute';
+      cv.style.pointerEvents = 'none';
+      m.getPanes().overlayPane.appendChild(cv);
+      m.on('move moveend zoomend resize', this._draw, this);
+      this._draw();
+    },
+    onRemove(m) {
+      m.off('move moveend zoomend resize', this._draw, this);
+      L.DomUtil.remove(this._cv);
+    },
+    _draw() {
+      const m = this._map;
+      if (!m) return;
+      const size = m.getSize();
+      if (!size.x || !size.y) return;
+      const topLeft = m.containerPointToLayerPoint([0, 0]);
+      L.DomUtil.setPosition(this._cv, topLeft);
+
+      // 半解析度離屏渲染再平滑放大，讓熱力雲層均勻柔和且極速
+      const scale = 0.5;
+      const w = Math.max(1, Math.round(size.x * scale));
+      const h = Math.max(1, Math.round(size.y * scale));
+      this._cv.width = w;
+      this._cv.height = h;
+      this._cv.style.width = size.x + 'px';
+      this._cv.style.height = size.y + 'px';
+      this._cv.style.opacity = probe ? '0.32' : '0.88';
+
+      const ctx = this._cv.getContext('2d', { willReadFrequently: true });
+      ctx.clearRect(0, 0, w, h);
+
+      const z = m.getZoom();
+      // 隨縮放平滑調整高斯筆刷半徑（像素）
+      const baseR = (z <= 8 ? 30 : z <= 9.5 ? 38 : z <= 11 ? 46 : z <= 12.5 ? 54 : 64) * scale;
+      const padBounds = m.getBounds().pad(0.25);
+
+      TW_HOTSPOTS.forEach(p => {
+        if (!padBounds.contains([p.lat, p.lng])) return;
+        const pt = m.latLngToContainerPoint([p.lat, p.lng]);
+        const cx = pt.x * scale;
+        const cy = pt.y * scale;
+        const r = baseR * (0.85 + (p.pi / 100) * 0.45);
+        const weight = Math.min(0.85, Math.max(0.28, (p.pi - 30) / 85));
+
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        grad.addColorStop(0, `rgba(0,0,0,${weight})`);
+        grad.addColorStop(0.45, `rgba(0,0,0,${weight * 0.48})`);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      const ramp = curBase === 'photo' ? RAMP_PHOTO : RAMP_MAP;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a === 0) continue;
+        const idx = a * 4;
+        d[i] = ramp[idx];
+        d[i + 1] = ramp[idx + 1];
+        d[i + 2] = ramp[idx + 2];
+        d[i + 3] = ramp[idx + 3];
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+  });
+  const smoothHeat = new SmoothHeatLayer();
+
+  /* ---------- 全台灣流浪犬貓熱區總覽資料（高密度分佈） ---------- */
+  const TW_HOTSPOTS = [
+    // 大台北・南港／內湖／汐止／松山／信義／文山／萬華／士林／北投
+    { name: '台北・南港軟體園區河濱', lat: 25.0585, lng: 121.6137, pi: 78, estUn: 12, estTot: 19, r: 650 },
+    { name: '台北・南港玉成公園周邊', lat: 25.0445, lng: 121.5855, pi: 66, estUn: 8, estTot: 15, r: 600 },
+    { name: '台北・南港舊莊山腳', lat: 25.0390, lng: 121.6215, pi: 72, estUn: 10, estTot: 16, r: 680 },
+    { name: '台北・內湖基隆河彩虹河濱', lat: 25.0665, lng: 121.5830, pi: 62, estUn: 8, estTot: 15, r: 650 },
+    { name: '台北・內湖大湖公園外圍', lat: 25.0835, lng: 121.6025, pi: 54, estUn: 6, estTot: 13, r: 620 },
+    { name: '台北・松山饒河成美河濱', lat: 25.0525, lng: 121.5735, pi: 71, estUn: 9, estTot: 17, r: 600 },
+    { name: '台北・信義象山步道口', lat: 25.0270, lng: 121.5710, pi: 59, estUn: 7, estTot: 14, r: 600 },
+    { name: '台北・文山景美溪河堤', lat: 24.9885, lng: 121.5610, pi: 75, estUn: 11, estTot: 18, r: 680 },
+    { name: '台北・萬華大稻埕河濱', lat: 25.0422, lng: 121.5005, pi: 88, estUn: 15, estTot: 24, r: 750 },
+    { name: '台北・萬華華中河濱公園', lat: 25.0195, lng: 121.4955, pi: 81, estUn: 13, estTot: 20, r: 700 },
+    { name: '台北・士林社子島堤外', lat: 25.0990, lng: 121.4910, pi: 85, estUn: 14, estTot: 22, r: 800 },
+    { name: '台北・北投關渡平原邊緣', lat: 25.1255, lng: 121.4740, pi: 73, estUn: 10, estTot: 17, r: 800 },
+    // 新北・基隆
+    { name: '新北・汐止茄苳溪周邊', lat: 25.0645, lng: 121.6520, pi: 82, estUn: 13, estTot: 20, r: 750 },
+    { name: '新北・汐止金龍湖周邊', lat: 25.0725, lng: 121.6305, pi: 68, estUn: 9, estTot: 16, r: 680 },
+    { name: '新北・深坑老街外圍', lat: 25.0020, lng: 121.6155, pi: 63, estUn: 8, estTot: 14, r: 720 },
+    { name: '新北・新店陽光運動公園', lat: 24.9765, lng: 121.5190, pi: 70, estUn: 10, estTot: 17, r: 750 },
+    { name: '新北・中和烘爐地山腳', lat: 24.9825, lng: 121.4940, pi: 74, estUn: 11, estTot: 18, r: 700 },
+    { name: '新北・板橋浮洲河濱', lat: 24.9980, lng: 121.4450, pi: 79, estUn: 12, estTot: 19, r: 780 },
+    { name: '新北・三重二重疏洪道', lat: 25.0630, lng: 121.4730, pi: 83, estUn: 14, estTot: 21, r: 780 },
+    { name: '新北・新莊中港大排尾段', lat: 25.0460, lng: 121.4480, pi: 69, estUn: 9, estTot: 16, r: 700 },
+    { name: '新北・樹林鹿角溪濕地', lat: 24.9805, lng: 121.4160, pi: 76, estUn: 11, estTot: 18, r: 800 },
+    { name: '新北・淡水漁人碼頭周邊', lat: 25.1815, lng: 121.4160, pi: 64, estUn: 8, estTot: 15, r: 850 },
+    { name: '新北・八里左岸河濱', lat: 25.1570, lng: 121.4250, pi: 77, estUn: 12, estTot: 19, r: 850 },
+    { name: '新北・瑞芳猴硐周邊', lat: 25.0870, lng: 121.8270, pi: 52, estUn: 5, estTot: 22, r: 850 },
+    { name: '基隆・和平島港區', lat: 25.1580, lng: 121.7660, pi: 72, estUn: 10, estTot: 17, r: 850 },
+    { name: '基隆・外木山海岸步道', lat: 25.1610, lng: 121.7240, pi: 67, estUn: 9, estTot: 15, r: 800 },
+    // 桃竹苗
+    { name: '桃園・林口工二外圍', lat: 25.0720, lng: 121.3720, pi: 71, estUn: 10, estTot: 17, r: 850 },
+    { name: '桃園・南崁溪河濱步道', lat: 25.0190, lng: 121.2980, pi: 69, estUn: 9, estTot: 16, r: 850 },
+    { name: '桃園・大園竹圍漁港', lat: 25.1140, lng: 121.2420, pi: 84, estUn: 14, estTot: 22, r: 950 },
+    { name: '桃園・觀音草漯海岸', lat: 25.0480, lng: 121.1120, pi: 80, estUn: 13, estTot: 20, r: 1000 },
+    { name: '桃園・中壢老街溪周邊', lat: 24.9600, lng: 121.2245, pi: 74, estUn: 11, estTot: 18, r: 850 },
+    { name: '桃園・新屋永安漁港', lat: 24.9860, lng: 121.0150, pi: 82, estUn: 13, estTot: 21, r: 1000 },
+    { name: '新竹・竹北頭前溪河岸', lat: 24.8190, lng: 121.0110, pi: 66, estUn: 8, estTot: 15, r: 900 },
+    { name: '新竹・南寮漁港周邊', lat: 24.8490, lng: 120.9240, pi: 86, estUn: 15, estTot: 23, r: 1000 },
+    { name: '新竹・香山濕地外圍', lat: 24.7740, lng: 120.9120, pi: 75, estUn: 11, estTot: 18, r: 950 },
+    { name: '苗栗・竹南龍鳳漁港', lat: 24.7020, lng: 120.8610, pi: 73, estUn: 10, estTot: 17, r: 1000 },
+    { name: '苗栗・後龍外埔海岸', lat: 24.6510, lng: 120.7710, pi: 61, estUn: 7, estTot: 13, r: 1000 },
+    { name: '苗栗・苑裡房裡外圍', lat: 24.4380, lng: 120.6480, pi: 68, estUn: 9, estTot: 15, r: 1000 },
+    // 中彰投雲嘉
+    { name: '台中・大甲溪北岸農路', lat: 24.3320, lng: 120.6120, pi: 72, estUn: 10, estTot: 17, r: 1000 },
+    { name: '台中・梧棲漁港周邊', lat: 24.2910, lng: 120.5190, pi: 77, estUn: 12, estTot: 19, r: 1000 },
+    { name: '台中・沙鹿大肚山麓', lat: 24.2310, lng: 120.5790, pi: 83, estUn: 14, estTot: 21, r: 950 },
+    { name: '台中・西屯筏子溪周邊', lat: 24.1670, lng: 120.6400, pi: 81, estUn: 13, estTot: 21, r: 900 },
+    { name: '台中・北屯旱溪東路', lat: 24.1780, lng: 120.7150, pi: 65, estUn: 8, estTot: 15, r: 850 },
+    { name: '台中・大里草湖溪河堤', lat: 24.0880, lng: 120.6880, pi: 74, estUn: 11, estTot: 18, r: 900 },
+    { name: '台中・烏日高鐵特定區外圍', lat: 24.1080, lng: 120.6140, pi: 79, estUn: 12, estTot: 19, r: 950 },
+    { name: '彰化・鹿港海埔周邊', lat: 24.0660, lng: 120.4220, pi: 89, estUn: 16, estTot: 25, r: 1050 },
+    { name: '彰化・員林大排沿岸', lat: 23.9580, lng: 120.5620, pi: 71, estUn: 10, estTot: 17, r: 1000 },
+    { name: '彰化・芳苑王功漁港', lat: 23.9680, lng: 120.3240, pi: 84, estUn: 14, estTot: 22, r: 1100 },
+    { name: '南投・草屯烏溪河岸', lat: 23.9890, lng: 120.6820, pi: 64, estUn: 8, estTot: 14, r: 1000 },
+    { name: '南投・埔里市區外圍', lat: 23.9660, lng: 120.9660, pi: 55, estUn: 6, estTot: 12, r: 1000 },
+    { name: '雲林・麥寮六輕外圍', lat: 23.7580, lng: 120.2320, pi: 82, estUn: 13, estTot: 21, r: 1100 },
+    { name: '雲林・斗六外圍農路', lat: 23.7090, lng: 120.5430, pi: 70, estUn: 10, estTot: 16, r: 1000 },
+    { name: '嘉義・東石漁人碼頭', lat: 23.4510, lng: 120.1380, pi: 81, estUn: 13, estTot: 20, r: 1100 },
+    { name: '嘉義・布袋港周邊', lat: 23.3810, lng: 120.1560, pi: 85, estUn: 14, estTot: 22, r: 1100 },
+    { name: '嘉義・市區八掌溪河堤', lat: 23.4560, lng: 120.4480, pi: 69, estUn: 9, estTot: 16, r: 950 },
+    // 南高屏
+    { name: '台南・將軍漁港周邊', lat: 23.2120, lng: 120.0830, pi: 83, estUn: 14, estTot: 21, r: 1100 },
+    { name: '台南・安南鹿耳門溪', lat: 23.0480, lng: 120.1280, pi: 87, estUn: 15, estTot: 23, r: 1050 },
+    { name: '台南・安平四草河岸', lat: 23.0010, lng: 120.1580, pi: 92, estUn: 18, estTot: 27, r: 1000 },
+    { name: '台南・永康鹽行周邊', lat: 23.0410, lng: 120.2420, pi: 68, estUn: 9, estTot: 16, r: 950 },
+    { name: '台南・仁德二仁溪岸', lat: 22.9210, lng: 120.2280, pi: 79, estUn: 12, estTot: 19, r: 1000 },
+    { name: '高雄・興達港情人碼頭', lat: 22.8660, lng: 120.1980, pi: 84, estUn: 14, estTot: 22, r: 1050 },
+    { name: '高雄・楠梓後勁溪河岸', lat: 22.7240, lng: 120.2890, pi: 73, estUn: 10, estTot: 17, r: 950 },
+    { name: '高雄・鹽埕愛河港區', lat: 22.6245, lng: 120.2855, pi: 75, estUn: 11, estTot: 19, r: 900 },
+    { name: '高雄・旗津海岸公園', lat: 22.5890, lng: 120.2740, pi: 86, estUn: 15, estTot: 23, r: 950 },
+    { name: '高雄・鳳山衛武營外圍', lat: 22.6210, lng: 120.3480, pi: 64, estUn: 8, estTot: 15, r: 900 },
+    { name: '高雄・林園中芸漁港', lat: 22.4870, lng: 120.3910, pi: 90, estUn: 17, estTot: 26, r: 1050 },
+    { name: '屏東・高屏溪左岸河濱', lat: 22.6620, lng: 120.4480, pi: 76, estUn: 11, estTot: 18, r: 1050 },
+    { name: '屏東・東港大鵬灣周邊', lat: 22.4560, lng: 120.4680, pi: 83, estUn: 14, estTot: 21, r: 1050 },
+    { name: '屏東・枋寮漁港周邊', lat: 22.3650, lng: 120.5910, pi: 74, estUn: 11, estTot: 18, r: 1100 },
+    // 宜花東
+    { name: '宜蘭・頭城烏石港周邊', lat: 24.8690, lng: 121.8380, pi: 66, estUn: 8, estTot: 15, r: 1000 },
+    { name: '宜蘭・宜蘭河濱公園', lat: 24.7620, lng: 121.7480, pi: 59, estUn: 7, estTot: 14, r: 950 },
+    { name: '宜蘭・羅東運動公園周邊', lat: 24.6820, lng: 121.7550, pi: 52, estUn: 6, estTot: 13, r: 950 },
+    { name: '宜蘭・蘇澳南方澳漁港', lat: 24.5810, lng: 121.8680, pi: 75, estUn: 11, estTot: 18, r: 1000 },
+    { name: '花蓮・美崙濱海公園', lat: 23.9890, lng: 121.6280, pi: 67, estUn: 9, estTot: 15, r: 1050 },
+    { name: '花蓮・吉安七腳川溪岸', lat: 23.9610, lng: 121.5780, pi: 72, estUn: 10, estTot: 17, r: 1050 },
+    { name: '花蓮・玉里秀姑巒溪岸', lat: 23.3360, lng: 121.3210, pi: 62, estUn: 8, estTot: 14, r: 1100 },
+    { name: '台東・成功新港漁港', lat: 23.0980, lng: 121.3790, pi: 68, estUn: 9, estTot: 15, r: 1100 },
+    { name: '台東・富岡漁港周邊', lat: 22.7910, lng: 121.1920, pi: 73, estUn: 10, estTot: 17, r: 1100 },
+    { name: '台東・知本溪出海口', lat: 22.6880, lng: 121.0720, pi: 70, estUn: 9, estTot: 16, r: 1100 }
+  ];
+
+  function renderTaiwanHeat() {
+    twHeatLayer.clearLayers();
+    smoothHeat._draw();
+    const z = map.getZoom();
+
+    // 未選取 500m 時，依目前縮放大小自動聚合並在地圖上顯示範圍內的隻數數字
+    if (!probe) {
+      const bounds = map.getBounds().pad(0.08);
+      const vis = TW_HOTSPOTS.filter(h => bounds.contains([h.lat, h.lng]));
+      const clusterPx = z <= 8.5 ? 54 : z <= 10.5 ? 44 : z <= 12 ? 34 : 0;
+      const clusters = [];
+
+      vis.forEach(h => {
+        const pt = map.latLngToContainerPoint([h.lat, h.lng]);
+        let found = null;
+        if (clusterPx > 0) {
+          found = clusters.find(c => Math.hypot(c.pt.x - pt.x, c.pt.y - pt.y) < clusterPx);
+        }
+        if (found) {
+          found.items.push(h);
+          found.tot += h.estTot;
+          found.un += h.estUn;
+          found.maxPi = Math.max(found.maxPi, h.pi);
+          found.latSum += h.lat;
+          found.lngSum += h.lng;
+        } else {
+          clusters.push({ pt, items: [h], tot: h.estTot, un: h.estUn, maxPi: h.pi, latSum: h.lat, lngSum: h.lng });
+        }
+      });
+
+      clusters.forEach(c => {
+        const clat = c.latSum / c.items.length;
+        const clng = c.lngSum / c.items.length;
+        const sz = c.tot >= 100 ? 38 : c.tot >= 40 ? 32 : 26;
+        const cls = c.maxPi >= 80 ? 'hi' : c.maxPi >= 68 ? 'mid' : '';
+        const mk = L.marker([clat, clng], {
+          zIndexOffset: 400,
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="heat-num ${cls}" style="width:${sz}px;height:${sz}px;font-size:${sz>=36?13:12}px">${c.tot}</div>`,
+            iconSize: [sz, sz],
+            iconAnchor: [sz / 2, sz / 2]
+          })
+        }).addTo(twHeatLayer);
+
+        const tip = c.items.length > 1
+          ? `<b>此區聚合（${c.items.length} 處熱區）</b><br>範圍內約 ${c.tot} 隻・未結紮 ${c.un} 隻<br><span style="font-size:11px;opacity:.8">點擊放大檢視各熱區</span>`
+          : `<b>${c.items[0].name}</b><br>約 ${c.tot} 隻・未結紮 ${c.un} 隻（指數 ${c.maxPi}）`;
+        mk.bindTooltip(tip, { direction: 'top', offset: [0, -10], opacity: 0.95 });
+
+        mk.on('click', e => {
+          L.DomEvent.stopPropagation(e);
+          if (c.items.length > 1) {
+            map.flyTo([clat, clng], Math.min(14, z + 2), { duration: 0.55 });
+          } else {
+            inspectAt(c.items[0].lat, c.items[0].lng, c.items[0].name);
+          }
+        });
+      });
+    }
+  }
+
+  /* ---------- 狀態 ---------- */
+  let role = 'pro';
+  let adding = false;
+  let probe = null; // { lat, lng, label, animals: [...] }
+  let hiId = null;
+  let sid = 1;
+  smoothHeat.addTo(map);
+
+  function seededRng(lat, lng) {
+    let s = Math.abs(Math.round(lat * 1000) * 73856093 ^ Math.round(lng * 1000) * 19349663) % 2147483647;
+    if (s <= 1) s = 53;
+    return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+
+  function bearing(dLat, dLng) {
+    const deg = (Math.atan2(dLng, dLat) * 180 / Math.PI + 360) % 360;
+    return ['北側','東北側','東側','東南側','南側','西南側','西側','西北側'][Math.round(deg / 45) % 8];
+  }
+
+  /* ---------- 點擊地圖任一點 → 生成周圍 500m 分析點 ---------- */
+  function inspectAt(lat, lng, label = '') {
+    const rnd = seededRng(lat, lng);
+    const dLatM = 1 / 111320;
+    const dLngM = 1 / (111320 * Math.cos(lat * Math.PI / 180));
+
+    // 先決定 2~3 個小聚落，讓周圍點位分布自然
+    const clCount = 2 + Math.floor(rnd() * 2);
+    const clusters = [];
+    for (let c = 0; c < clCount; c++) {
+      const ang = (c / clCount) * Math.PI * 2 + rnd() * 1.1;
+      const dist = 120 + rnd() * 240;
+      clusters.push([lat + Math.cos(ang) * dist * dLatM, lng + Math.sin(ang) * dist * dLngM]);
+    }
+
+    const total = 8 + Math.floor(rnd() * 9); // 8~16 隻
+    const animals = [];
+    for (let i = 0; i < total; i++) {
+      const [clLat, clLng] = clusters[i % clusters.length];
+      let aLat = clLat + (rnd() - 0.5) * 180 * dLatM;
+      let aLng = clLng + (rnd() - 0.5) * 180 * dLngM;
+      // 確保落在 500m 內
+      const d = map.distance([lat, lng], [aLat, aLng]);
+      if (d > 470) {
+        const k = 450 / d;
+        aLat = lat + (aLat - lat) * k;
+        aLng = lng + (aLng - lng) * k;
+      }
+      animals.push({
+        id: sid++,
+        lat: aLat,
+        lng: aLng,
+        dist: Math.round(map.distance([lat, lng], [aLat, aLng])),
+        dir: bearing(aLat - lat, aLng - lng),
+        kind: rnd() < 0.7 ? '貓' : '犬',
+        coat: COATS[Math.floor(rnd() * COATS.length)],
+        young: rnd() < 0.3,
+        neut: rnd() < 0.35,
+        last: Math.floor(rnd() * 90)
+      });
+    }
+
+    probe = {
+      lat,
+      lng,
+      label: label || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+      animals
+    };
+    hiId = null;
+    $('#addSight').disabled = false;
+    renderAll();
+    map.flyTo([lat, lng], Math.max(map.getZoom(), 15.5), { duration: 0.6 });
+  }
+
+  function statsOf(p) {
+    const n = p.animals.length;
+    const neut = p.animals.filter(a => a.neut).length;
+    const un = n - neut;
+    const yu = p.animals.filter(a => !a.neut && a.young).length;
+    const adultUn = un - yu;
+    const cats = p.animals.filter(a => a.kind === '貓').length;
+    const dogs = n - cats;
+    const pi = n ? Math.min(100, Math.round(((un + 1.5 * yu) / 14) * 100)) : 0;
+    const level = pi >= 67 ? 'hi' : pi >= 34 ? 'mid' : 'low';
+    const levelText = pi >= 67 ? '高優先（建議優先安排 TNR）' : pi >= 34 ? '中等優先（建議納入追蹤）' : '低優先（結紮狀況穩定）';
+    const cov = n ? Math.round(neut / n * 100) : 100;
+    return { n, neut, un, yu, adultUn, cats, dogs, pi, level, levelText, cov };
+  }
+
+  /* ---------- 繪製地圖上的 500m 圓圈與分析點 ---------- */
+  function renderMap() {
+    probeLayer.clearLayers();
+    if (!probe) return;
+
+    const st = statsOf(probe);
+    const isPhoto = curBase === 'photo';
+    const col = isPhoto
+      ? (st.pi >= 67 ? '#ff4d4f' : st.pi >= 34 ? '#ffb020' : '#34d399')
+      : (st.pi >= 67 ? '#b91c1c' : st.pi >= 34 ? '#d97706' : '#2f7d74');
+
+    // 500 公尺範圍圈
+    L.circle([probe.lat, probe.lng], {
+      radius: 500,
+      color: isPhoto ? '#ffffff' : col,
+      weight: isPhoto ? 2.8 : 2.5,
+      dashArray: '6 6',
+      fillColor: col,
+      fillOpacity: role === 'pub' ? 0.28 : (isPhoto ? 0.16 : 0.12),
+      interactive: false
+    }).addTo(probeLayer);
+
+    // 中心點
+    if (role === 'pub') {
+      L.marker([probe.lat, probe.lng], {
+        interactive: false,
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="pub-badge">${st.n}</div>`,
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
+        })
+      }).addTo(probeLayer);
+      return;
+    }
+
+    L.marker([probe.lat, probe.lng], {
+      interactive: false,
+      icon: L.divIcon({
+        className: '',
+        html: '<div class="center-dot"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+      })
+    }).addTo(probeLayer);
+
+    // 專業模式：依結紮與年齡狀態上色（並依底圖明暗強化外框對比）
+    probe.animals.forEach(a => {
+      const isHi = a.id === hiId;
+      const fillColor = a.neut ? '#ffffff' : a.young ? (isPhoto ? '#ff3b30' : '#c8443b') : (isPhoto ? '#ffb020' : '#e9a23b');
+      const strokeColor = isHi ? '#111827' : (a.neut ? '#2f7d74' : (isPhoto ? '#ffffff' : (a.young ? '#ffffff' : '#2a2220')));
+      const mk = L.circleMarker([a.lat, a.lng], {
+        radius: isHi ? 11 : (a.young && !a.neut ? 8.5 : 7.5),
+        fillColor,
+        color: strokeColor,
+        weight: isHi ? 3.5 : (a.neut ? 3 : 2.2),
+        fillOpacity: 0.98
+      }).addTo(probeLayer);
+
+      mk.bindPopup(
+        `<div class="pop-row">${avatar(a.kind, a.coat)}<div><b>#S${String(a.id).padStart(3,'0')} ${a.coat}${a.kind}</b>${a.young ? '・幼年' : ''}<br>` +
+        `${a.neut ? '<span style="color:#2f7d74;font-weight:700">已結紮（剪耳）</span>' : '<span style="color:#c8443b;font-weight:700">未結紮</span>'}・${a.last === 0 ? '今天' : a.last + ' 天前'}目擊<br>` +
+        `<span style="font-size:12px;color:#76695f">距中心 ${a.dist} 公尺（${a.dir}）</span></div></div>`
+      );
+
+      mk.on('click', e => {
+        L.DomEvent.stopPropagation(e);
+        if (adding) {
+          handleAdd(e.latlng);
+          return;
+        }
+        hiId = a.id;
+        renderSide();
+      });
+    });
+  }
+
+  /* ---------- 繪製右側簡單分析與動物清單 ---------- */
+  function renderSide() {
+    if (!probe) {
+      const z = map.getZoom();
+      const b = map.getBounds();
+      const vis = TW_HOTSPOTS.filter(h => b.contains([h.lat, h.lng]));
+      const totEst = vis.reduce((s, h) => s + h.estTot, 0);
+      const unEst = vis.reduce((s, h) => s + h.estUn, 0);
+      const hiCnt = vis.filter(h => h.pi >= 75).length;
+      const scopeName = z <= 8.5 ? '全台灣視野統計' : z <= 11 ? '目前區域視野統計' : '目前街區視野統計';
+      const sorted = [...vis].sort((a, b) => b.pi - a.pi);
+
+      $('#analysisCard').innerHTML = `
+        <h3>${scopeName}　<span class="small mute" style="font-weight:400">${vis.length} 處熱區</span></h3>
+        <div class="score-row ${hiCnt ? '' : 'low'}">
+          <div class="score-num">${totEst}</div>
+          <div>
+            <b>目前畫面內約 ${totEst} 隻犬貓</b>
+            <div class="small" style="margin-top:2px">未結紮約 <b>${unEst}</b> 隻・高優先熱區 <b>${hiCnt}</b> 處。縮放或拖曳地圖會即時更新數字。</div>
+          </div>
+        </div>
+      `;
+
+      $('#listCard').style.display = 'flex';
+      $('#listTitle').textContent = `視野內熱區排行（${vis.length} 處）`;
+      $('#listBody').innerHTML = `<ul class="sight">${
+        sorted.length ? sorted.map((h, i) => `
+          <li style="cursor:pointer" data-tw="${h.lat},${h.lng},${h.name}">
+            <span class="tag" style="background:${h.pi>=80?'var(--red)':'var(--amber)'};color:${h.pi>=80?'#fff':'#2a2220'};font-weight:900;min-width:34px;text-align:center">${h.pi}</span>
+            <span>
+              <b>${i + 1}. ${h.name}</b>
+              <br><span class="small mute">未結紮 ${h.estUn} 隻・共 ${h.estTot} 隻</span>
+            </span>
+            <button type="button" class="btn teal" data-tw="${h.lat},${h.lng},${h.name}">看 500m</button>
+          </li>
+        `).join('') : '<li class="mute" style="padding:12px 0">目前畫面範圍內無熱區，可縮小地圖或直接點擊任一處分析 500m。</li>'
+      }</ul>`;
+      return;
+    }
+
+    const st = statsOf(probe);
+    // 找出未結紮最集中的方位給一句簡單建議
+    const dirCnt = {};
+    probe.animals.filter(a => !a.neut).forEach(a => { dirCnt[a.dir] = (dirCnt[a.dir] || 0) + 1; });
+    const topDir = Object.entries(dirCnt).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const summary = st.un === 0
+      ? `此 500 公尺範圍內 ${st.n} 隻犬貓皆已完成結紮，維持定期目擊回報即可。`
+      : `範圍內共 ${st.n} 隻（${st.cats} 貓、${st.dogs} 犬），未結紮 ${st.un} 隻${st.yu ? `（含幼年 ${st.yu} 隻）` : ''}，主要集中在${topDir}，建議優先安排 TNR。`;
+
+    $('#analysisCard').innerHTML = `
+      <h3>500 公尺範圍分析　<span class="small mute" style="font-weight:400">${probe.label}</span></h3>
+      <div class="score-row ${st.level}">
+        <div class="score-num">${st.pi}</div>
+        <div>
+          <b>${st.levelText}</b>
+          <div class="small" style="margin-top:2px">${summary}</div>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="bar"><span>已結紮剪耳</span><div><i style="width:${st.n ? st.neut/st.n*100 : 0}%;background:var(--teal)"></i></div><span class="num">${st.neut}</span></div>
+        <div class="bar"><span>成年未結紮</span><div><i style="width:${st.n ? st.adultUn/st.n*100 : 0}%;background:var(--amber)"></i></div><span class="num">${st.adultUn}</span></div>
+        <div class="bar"><span>幼年未結紮</span><div><i style="width:${st.n ? st.yu/st.n*100 : 0}%;background:var(--red)"></i></div><span class="num">${st.yu}</span></div>
+      </div>
+      <div class="small mute" style="margin-top:8px">結紮覆蓋率：<b>${st.cov}%</b></div>
+    `;
+
+    $('#listCard').style.display = 'flex';
+    if (role === 'pub') {
+      $('#listTitle').textContent = '500 公尺範圍彙整（民眾模式）';
+      $('#listBody').innerHTML = `<p style="margin:6px 0">這一區約有 <b>${st.n}</b> 隻流浪犬貓（${st.cats} 貓、${st.dogs} 犬），其中約 ${st.un} 隻尚未結紮。為保護動物，一般民眾只看到 500 公尺範圍，不顯示精確位置。</p><p style="margin:6px 0">想認養這區的動物？可以申請收容所協助捕捉，或依平台的安全捕捉指引進行。</p>`;
+      return;
+    }
+
+    // 依未結紮優先、幼年優先排序
+    const sorted = [...probe.animals].sort((a, b) => (a.neut - b.neut) || (b.young - a.young) || (a.dist - b.dist));
+    $('#listTitle').textContent = `周圍犬貓清單（共 ${st.n} 隻・未結紮 ${st.un}）`;
+    $('#listBody').innerHTML = `<ul class="sight">${
+      sorted.map(a => `
+        <li class="${a.id === hiId ? 'hi' : ''}">
+          ${avatar(a.kind, a.coat)}
+          <span>
+            <b>#S${String(a.id).padStart(3,'0')}</b> ${a.coat}${a.kind}${a.young ? '・幼年' : ''}
+            <br><span class="small mute">${a.neut ? '已結紮（剪耳）' : '未結紮'}・${a.dir} ${a.dist}m・${a.last === 0 ? '今天' : a.last + ' 天前'}目擊</span>
+          </span>
+          ${a.neut
+            ? `<button type="button" data-u="${a.id}">存活更新</button>`
+            : `<button type="button" class="btn teal" data-t="${a.id}">TNR 登記</button>`}
+        </li>
+      `).join('')
+    }</ul>`;
+  }
+
+  function renderAll() {
+    renderTaiwanHeat();
+    renderMap();
+    renderSide();
+  }
+
+  /* ---------- 模擬民眾拍照登記 ---------- */
+  function setAdding(on) {
+    adding = on;
+    $('#osmMap').classList.toggle('adding', on);
+    $('#addSight').textContent = on ? '點圈內位置…（取消）' : '＋ 模擬通報';
+  }
+
+  function handleAdd(latlng) {
+    if (!probe) return;
+    const d = map.distance([probe.lat, probe.lng], [latlng.lat, latlng.lng]);
+    if (d > 520) {
+      toast('請點選目前 500 公尺分析圈內的位置');
+      return;
+    }
+    const kind = Math.random() < 0.7 ? '貓' : '犬';
+    const coat = COATS[Math.floor(Math.random() * COATS.length)];
+    const dup = probe.animals.find(a => a.kind === kind && a.coat === coat && map.distance([a.lat, a.lng], [latlng.lat, latlng.lng]) < 180);
+
+    if (dup) {
+      dup.last = 0;
+      hiId = dup.id;
+      toast(`AI 比對：與 #S${String(dup.id).padStart(3,'0')}（${coat}${kind}）外觀相符，判定為同一隻，已記為存活更新`);
+    } else {
+      const a = {
+        id: sid++,
+        lat: latlng.lat,
+        lng: latlng.lng,
+        dist: Math.round(d),
+        dir: bearing(latlng.lat - probe.lat, latlng.lng - probe.lng),
+        kind,
+        coat,
+        young: Math.random() < 0.35,
+        neut: Math.random() < 0.3,
+        last: 0
+      };
+      probe.animals.push(a);
+      hiId = a.id;
+      toast(`AI 辨識：${coat}${kind}・${a.young ? '幼年' : '成年'}・${a.neut ? '有剪耳' : '未見剪耳'}，已建立新卡片 #S${String(a.id).padStart(3,'0')}`);
+    }
+    setAdding(false);
+    renderAll();
+  }
+
+  /* ---------- 事件綁定 ---------- */
+  map.on('click', e => {
+    if (adding) {
+      handleAdd(e.latlng);
+      return;
+    }
+    inspectAt(e.latlng.lat, e.latlng.lng);
+  });
+
+  $$('[data-jump]').forEach(b => b.onclick = () => {
+    const [la, ln, label] = b.dataset.jump.split(',');
+    setAdding(false);
+    inspectAt(+la, +ln, label);
+  });
+
+  $('#roleSeg').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    role = b.dataset.r;
+    $$('#roleSeg button').forEach(x => x.classList.toggle('on', x === b));
+    setAdding(false);
+    renderAll();
+  };
+
+  $('#baseSeg').onclick = e => {
+    const b = e.target.closest('button[data-b]');
+    if (!b || b.dataset.b === curBase) return;
+    map.removeLayer(baseLayers[curBase]);
+    curBase = b.dataset.b;
+    baseLayers[curBase].addTo(map);
+    $$('#baseSeg button').forEach(x => x.classList.toggle('on', x === b));
+    renderAll();
+  };
+
+  $('#addSight').onclick = () => {
+    if (!probe) { toast('請先點選地圖上任一位置展開 500 公尺分析'); return; }
+    setAdding(!adding);
+  };
+
+  map.on('moveend zoomend', () => {
+    renderTaiwanHeat();
+    if (!probe) renderSide();
+  });
+
+  function showTaiwanOverview() {
+    setAdding(false);
+    probe = null;
+    hiId = null;
+    $('#addSight').disabled = true;
+    probeLayer.clearLayers();
+    renderAll();
+    map.flyTo(TW_CENTER, TW_ZOOM, { duration: 0.7 });
+  }
+
+  $('#twViewBtn').onclick = showTaiwanOverview;
+  $('#twTopBtn').onclick = showTaiwanOverview;
+
+  $('#clearBtn').onclick = () => {
+    setAdding(false);
+    probe = null;
+    hiId = null;
+    $('#addSight').disabled = true;
+    probeLayer.clearLayers();
+    renderAll();
+    map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM, { duration: 0.6 });
+  };
+
+  $('#listBody').onclick = e => {
+    const tw = e.target.closest('[data-tw]');
+    if (tw) {
+      const [la, ln, name] = tw.dataset.tw.split(',');
+      inspectAt(+la, +ln, name);
+      return;
+    }
+    if (!probe) return;
+    const t = e.target.closest('[data-t]');
+    const u = e.target.closest('[data-u]');
+    if (t) {
+      const a = probe.animals.find(x => x.id == t.dataset.t);
+      if (!a) return;
+      a.neut = true;
+      a.last = 0;
+      hiId = a.id;
+      toast(`#S${String(a.id).padStart(3,'0')} 已登記結紮放回，結紮指數重新計算`);
+      renderAll();
+    }
+    if (u) {
+      const a = probe.animals.find(x => x.id == u.dataset.u);
+      if (!a) return;
+      a.last = 0;
+      hiId = a.id;
+      toast('已記錄存活更新');
+      renderAll();
+    }
+  };
+  renderAll();
+  window.addEventListener('resize', () => { map.invalidateSize(false); renderTaiwanHeat(); if (!probe) renderSide(); });
+  requestAnimationFrame(() => { map.invalidateSize(false); renderAll(); });
+})();
+</script>
+</body>
+</html>

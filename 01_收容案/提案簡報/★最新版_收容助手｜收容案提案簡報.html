@@ -753,6 +753,7 @@
   .z-ar { display:grid; place-items:center; }
   .z-cap { font-size:28px; font-weight:900; color:var(--text); }
   .z-cap em { font-style:normal; color:var(--red); margin-left:8px; }
+  .z-sub { margin-top:6px; font-size:21px; font-weight:800; color:var(--dim); }
   .z-heat { position:relative; width:100%; aspect-ratio:600/390; border-radius:16px; border:1px solid var(--border); background-size:cover; background-position:center; }
   .z-ring { position:absolute; width:110px; height:64px; transform:translate(-50%,-50%); border:5px solid var(--red); border-radius:14px; box-shadow:0 0 0 8px rgba(220,36,48,.18); }
   .z-phone { position:relative; width:250px; height:390px; border-radius:38px; background:var(--navy-grad); padding:40px 14px 14px; box-shadow:0 18px 40px rgba(27,34,48,.22); }
@@ -1474,7 +1475,7 @@
             <path d="M695 135 L700 140 L710 130" stroke="#EA6A12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
             <text x="746" y="112" fill="#1B2230" font-family="Noto Sans TC" font-size="33" font-weight="900">AI 志工派工</text>
             <text x="746" y="146" fill="#525E70" font-family="Noto Sans TC" font-size="19" font-weight="700">算出缺口指數，推播最缺人時段</text>
-            <text x="746" y="172" fill="#525E70" font-family="Noto Sans TC" font-size="19" font-weight="700">補位志工高缺口積分 <tspan fill="#EA6A12" font-weight="900">×1.5</tspan></text>
+            <text x="746" y="172" fill="#525E70" font-family="Noto Sans TC" font-size="19" font-weight="700">一鍵接班，婉拒<tspan fill="#EA6A12" font-weight="900">自動遞補</tspan></text>
           </g>
 
           <!-- Feature 2 (BOTTOM-LEFT): 拍照即建檔 -->
@@ -1655,7 +1656,7 @@
             <div class="user-flow">
               <div class="user-act"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#DC2430" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>一鍵接班</span></div>
               <div class="user-arrow"></div>
-              <div class="user-gain">積分 ×1.5</div>
+              <div class="user-gain">知道哪時最缺人</div>
             </div>
           </div>
           <div class="user-col reveal d3">
@@ -1679,7 +1680,7 @@
             </div>
           </div>
         </div>
-        <div class="est-note" style="text-align:center;font-size:19px">＊志工到高缺口時段服務可得 1.5 倍積分（志工時數照實登錄）；動保機關負責結紮預算與捕捉調度，看儀表板決定資源先投哪區</div>
+        <div class="est-note" style="text-align:center;font-size:19px">＊動保機關負責結紮預算與捕捉調度，看儀表板決定資源先投哪區</div>
       </div>
       <div class="slide-footer">
         <div class="footer-left"><svg class="rc-logo" viewBox="0 0 480 256" role="img" aria-label="ROYAL CANIN 法國皇家"><use href="#rc-logo-symbol"/></svg><span class="footer-sep"></span><div class="role-bar"><span class="rb-label">對應對象</span><span class="rb-all">全角色</span><span class="rb on">收容所</span><span class="rb on">志工</span><span class="rb on">民眾</span><span class="rb on">政府</span></div></div>
@@ -1709,14 +1710,15 @@
                 <div class="z-notch"></div>
                 <div class="z-note">
                   <div class="z-app"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span>AI 收容助手</span><i>現在</i></div>
-                  <div class="z-msg">週三下午・河濱收容中心</div>
+                  <div class="z-msg">週三下午・板橋動物之家</div>
                   <div class="z-need">缺 3 人餵食</div>
-                  <div class="z-bonus">積分 ×1.5</div>
+                  <div class="z-bonus">距你 2 km</div>
                   <div class="z-btns"><span class="ok">一鍵接班</span><span>婉拒</span></div>
                 </div>
               </div>
             </div>
-            <div class="z-cap">補位志工<em>積分 ×1.5</em></div>
+            <div class="z-cap">志工<em>一鍵接班</em></div>
+            <div class="z-sub">婉拒就自動推給下一位</div>
           </div>
           <div class="z-ar reveal d3"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#DC2430" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
           <div class="z-step reveal d3">
@@ -1729,7 +1731,7 @@
             <div class="z-cap">照護<em>不斷線</em></div>
           </div>
         </div>
-        <div class="z-foot reveal d4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8590A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span><b>缺口指數</b>（0–100，越高越缺人）＝ 缺人數 × 急迫度 × 動物數<br><small>急迫度：餵食・投藥 3、清潔 2、陪伴散步 1　｜　積分可兌換獎勵・優先選班，志工時數照實登錄</small></span></div>
+        <div class="z-foot reveal d4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8590A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span><b>缺口指數</b>（0–100，越高越缺人）＝ 缺人數 × 急迫度 × 動物數<br><small>急迫度：餵食・投藥 3、清潔 2、陪伴散步 1</small></span></div>
       </div>
       <div class="slide-footer">
         <div class="footer-left"><svg class="rc-logo" viewBox="0 0 480 256" role="img" aria-label="ROYAL CANIN 法國皇家"><use href="#rc-logo-symbol"/></svg><span class="footer-sep"></span><div class="role-bar"><span class="rb-label">對應對象</span><span class="rb on">收容所</span><span class="rb on">志工</span><span class="rb">民眾</span><span class="rb">政府</span></div></div>
@@ -1781,11 +1783,11 @@
             <div class="c6-scene">照護缺口指數 77<small>／100</small></div>
             <div class="c6-row ai"><b>AI 幫忙</b><span>推播給附近志工</span></div>
             <div class="c6-row hu"><b>人確認</b><span>志工一鍵接班</span></div>
-            <div class="c6-res">補位志工積分 ×1.5</div>
+            <div class="c6-res">平日缺口補上人</div>
           </div>
           </div>
         </div>
-        <div class="w-ends c6-ends reveal d4"><div class="w-end"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0E8A7E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>3 天內：有檔案、有獸醫、有人顧</span></div><div class="w-gov"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg><span><b>政府儀表板</b>：4 個功能的資料自動彙整，看全縣結紮指數與收容量</span></div></div>
+        <div class="w-ends c6-ends reveal d4"><div class="w-end"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0E8A7E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>3 天內：有檔案、有獸醫、有人顧</span></div><div class="w-gov"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg><span><b>政府儀表板</b>：資料自動彙整成地圖，結紮・人力・送養三色看出資源先投哪裡</span></div></div>
       </div>
       <div class="slide-footer">
         <div class="footer-left"><svg class="rc-logo" viewBox="0 0 480 256" role="img" aria-label="ROYAL CANIN 法國皇家"><use href="#rc-logo-symbol"/></svg><span class="footer-sep"></span><div class="role-bar"><span class="rb-label">對應對象</span><span class="rb-all">全角色</span><span class="rb on">收容所</span><span class="rb on">志工</span><span class="rb on">民眾</span><span class="rb on">政府</span></div></div>
@@ -1979,7 +1981,7 @@
             <div class="u-cat"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#525E70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg></span>志工排班</div>
             <div class="u-old"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8590A2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>先報先排・週末擠</span></div>
             <div class="u-ar"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#DC2430" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-            <div class="u-new"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>AI 缺口派工・積分 ×1.5</span></div>
+            <div class="u-new"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>AI 缺口派工・一鍵接班</span></div>
           </div>
           <div class="u-row reveal d2">
             <div class="u-cat"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#525E70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>入所建檔</div>

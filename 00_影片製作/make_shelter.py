@@ -52,6 +52,19 @@ def main():
         br = pw.chromium.launch()
         ctx = br.new_context(viewport={'width': VIEW_W, 'height': VIEW_H}, device_scale_factor=DSF, locale='zh-TW')
 
+        # 預熱地端模型：第一次判讀會載入模型比較慢，先跑一張，錄影時才是正常速度
+        samples = sorted((CASE / '照片辨識模型' / 'samples').glob('*.jpg')) + sorted((CASE / '照片辨識模型' / 'samples').glob('*.png'))
+        if samples:
+            for _ in range(2):
+                ctx.request.post('http://127.0.0.1:8000/predict?backend=siglip2', timeout=180000,
+                                 multipart={'file': {'name': samples[0].name, 'mimeType': 'image/png' if samples[0].suffix == '.png' else 'image/jpeg', 'buffer': samples[0].read_bytes()}})
+
+        # 片頭：作品名稱＋隊名＋組員
+        segs.append(card(ctx, '<div class="in d1"><span class="pill">2026 法國皇家 AI for Pets 創新徵件計畫｜收容主題</span></div>'
+                              '<div class="big in d2" style="font-size:110px;color:#c8443b;letter-spacing:.06em">收容助手</div>'
+                              '<div class="q in d3" style="font-size:38px;font-weight:900;color:#2a2220">AI 志工派工與快速建檔平台</div>'
+                              '<div class="foot in d4" style="font-size:30px;padding:16px 40px;margin-top:30px">團隊 <y>Petter 佩特寵物</y>　｜　李奕儒・李倫安・陳力瑜</div>', 3.2))
+
         # 0:00 開場 1:23
         p = ctx.new_page()
         p.goto(OPEN)
@@ -237,6 +250,7 @@ def main():
                  '</div><div class="foot in d5">原型已可完整操作・<y>AI 建議、人來確認</y></div>')
         segs.append(card(ctx, steps, 9.5))
         end = ('<div class="big in d1" style="font-size:96px;color:#c8443b">收容助手</div>'
+               '<div class="in d1" style="font-size:34px;font-weight:900;color:#2a2220;letter-spacing:.06em">AI 志工派工與快速建檔平台</div>'
                '<div class="q in d2" style="color:#2a2220;font-size:34px;font-weight:900">讓每一份照護，都用在最需要的地方。</div>'
                '<div class="in d3" style="width:70px;height:5px;border-radius:9px;background:linear-gradient(90deg,#e0a02a,#c8443b,#2f7d74)"></div>'
                '<div class="foot in d4" style="margin-top:6px">提案團隊 ｜ <y>Petter 佩特寵物</y></div>')

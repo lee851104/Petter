@@ -52,12 +52,12 @@ def build(ic, hdr, footer):
         <div class="ev-bar">{bar}</div>
         <div class="ev-leg">{leg}</div>
         <div class="ev-adj"><span class="plus">＋5 照顧久待犬貓</span><span class="plus">＋1 按時回報（上限 5）</span><span class="minus">－ 放棄面談・棄養・拒絕追蹤</span></div>
-        <div class="ev-path">{ic("arrow",28,"#fff",2.6)}<span>分數不是門檻，是<b>補強路徑</b>：小美 27 分 → 做完測驗、去當志工，就能往上加</span></div>
+        <div class="ev-path">{ic("arrow",28,"#fff",2.6)}<span>分數不是門檻，是<b>補強路徑</b>：小美 10 分 → 做完測驗、去當志工，就能往上加</span></div>
       </div>
       <div class="ev-side">
         <div class="ev-card reveal d2"><div class="ev-tag">申請前必做</div><b>{ic("coin",34,PW)}飼養成本試算</b>
           <div class="ev-q">先算清楚：養牠一輩子要花多少錢？</div>
-          <div class="ev-flow"><span><em>每月</em>2,500 元</span><i>→</i><span><em>每年</em>3 萬</span><i>→</i><span class="big"><em>一輩子 15 年</em>45 萬</span></div>
+          <div class="ev-flow"><span><em>每月</em>2,700 元</span><i>→</i><span><em>每年（含醫療預備）</em>3.7 萬</span><i>→</i><span class="big"><em>未來 10 年</em>37.4 萬</span></div>
           <div class="ev-cmp">對照你的預算，系統亮燈</div>
           <div class="ev-lights"><span class="g">夠用</span><span class="y">有點緊</span><span class="r">先再想想</span></div></div>
         <div class="ev-card reveal d3"><div class="ev-tag">申請前必做</div><b>{ic("check",30,G)}飼養承諾書</b>
@@ -85,7 +85,7 @@ def build(ic, hdr, footer):
         <div class="mz-steps">
           <div><i>1</i><b>篩掉不合的</b><span>怕吵的貓，不推給有幼童的家</span></div>
           <div><i>2</i><b>算合拍度排序</b><span>你的偏好＋牠的需求＋AI 合拍度</span></div>
-          <div class="hi"><i>3</i><b>附理由推薦</b><span>「奶茶和你 88% 合拍，因為…」</span></div>
+          <div class="hi"><i>3</i><b>附理由推薦</b><span>「奶茶和你 94% 合拍，因為…」</span></div>
         </div>
       </div>
       <div class="mz-card reveal d2">
@@ -147,8 +147,8 @@ def build(ic, hdr, footer):
         </div>
         <div class="ft-card reveal d3">
           <div class="ft-step"><i>3</i>算出合拍度，推給雙方</div>
-          <div class="ft-big"><b>88<small>%</small></b><span>小美 × 奶茶<br><em>老貓需要細心照顧，正好遇到很積極、有經驗的小美</em></span></div>
-          <div class="ft-push h">{ic("user",24,H)}<b>認養人收到</b><span>「奶茶和你 88% 合拍」</span></div>
+          <div class="ft-big"><b>94<small>%</small></b><span>小美 × 奶茶<br><em>老貓需要細心照顧，正好遇到很積極、有經驗的小美</em></span></div>
+          <div class="ft-push h">{ic("user",24,H)}<b>認養人收到</b><span>「奶茶和你 94% 合拍」</span></div>
           <div class="ft-push p">{ic("home",24,PW)}<b>收容所收到</b><span>「最適合奶茶的 3 位認養人」</span></div>
         </div>
       </div>

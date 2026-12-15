@@ -1,6 +1,7 @@
 COVER = '''<section class="slide slide-meet active">
   <div class="mt-top">
     <div class="mt-kicker reveal d1"><i></i>2026 法國皇家 AI for Pets 創新徵件計畫｜相遇主題<i></i></div>
+    <div class="mt-name reveal d1"><em>作品名稱</em><b>相遇</b><span>AI 雙向認養守護平台</span></div>
     <h1 class="reveal d2"><span class="h">人</span>在選牠<span class="c">，</span><span class="p">牠</span>也在選人</h1>
     <div class="mt-sub reveal d3">認養不是終點：讓彼此<b>適合地相遇，一起走到終老</b></div>
   </div>
@@ -61,9 +62,14 @@ COVER_CSS = '''
   .mt-top { position:absolute; left:0; right:0; top:70px; text-align:center; }
   .mt-kicker { display:inline-flex; align-items:center; gap:14px; font-size:22px; letter-spacing:.2em; color:var(--muted); font-weight:700; }
   .mt-kicker i { width:44px; height:2px; background:var(--red); display:inline-block; }
-  .slide-meet h1 { margin-top:24px; font-size:112px; font-weight:900; letter-spacing:.04em; line-height:1.1; }
+  .slide-meet h1 { margin-top:14px; font-size:104px; font-weight:900; letter-spacing:.04em; line-height:1.1; }
   .slide-meet h1 .h { color:var(--human); } .slide-meet h1 .p { color:var(--paw); } .slide-meet h1 .c { color:var(--red); }
-  .mt-sub { margin-top:22px; font-size:34px; color:var(--muted); font-weight:500; }
+  .mt-name { margin-top:18px; display:inline-flex; align-items:center; gap:14px; background:#fff; border:1.5px solid #F3C9CC; border-radius:999px; padding:6px 26px 6px 8px; box-shadow:0 6px 18px rgba(220,36,48,.08); }
+  .mt-name em { font-style:normal; font-size:20px; font-weight:900; color:#fff; background:var(--red-grad); border-radius:999px; padding:4px 14px; }
+  .mt-name b { font-size:32px; font-weight:900; color:var(--red); letter-spacing:.08em; }
+  .mt-name span { font-size:28px; font-weight:800; color:var(--ink); }
+  .mt-top .mt-name { display:flex; width:max-content; margin-left:auto; margin-right:auto; }
+  .mt-sub { margin-top:16px; font-size:34px; color:var(--muted); font-weight:500; }
   .mt-sub b { color:var(--red); font-weight:900; }
   .mt-trail { position:absolute; left:0; top:0; width:1920px; height:1080px; }
   .mt-shoe { fill:var(--human); } .mt-paw { fill:var(--paw); }

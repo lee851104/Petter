@@ -45,7 +45,7 @@ def hero():
     g.append(f'<circle cx="{CX}" cy="{CY}" r="{CR+26}" fill="none" stroke="#F4B183" stroke-width="2" stroke-dasharray="4 10"/>'
              f'<circle cx="{CX}" cy="{CY}" r="{CR}" fill="url(#smAI)"/>'
              f'<text x="{CX}" y="{CY-50}" text-anchor="middle" class="sm-ai1">AI 比對特徵</text>'
-             f'<text x="{CX}" y="{CY+30}" text-anchor="middle" class="sm-ai2">88<tspan class="sm-ai2s">%</tspan></text>'
+             f'<text x="{CX}" y="{CY+30}" text-anchor="middle" class="sm-ai2">94<tspan class="sm-ai2s">%</tspan></text>'
              f'<text x="{CX}" y="{CY+68}" text-anchor="middle" class="sm-ai3">合拍度</text>')
     defs = ('<defs><linearGradient id="smAI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F03E4D"/>'
             '<stop offset="1" stop-color="#EA6A12"/></linearGradient></defs>')

@@ -118,7 +118,7 @@ main{padding:clamp(18px,3vw,40px);max-width:1240px;width:100%}
     <div class="card">
       <h3>建議排班</h3>
       <p class="small mute" style="margin:4px 0 8px">點一列預覽推播給志工的通知；志工婉拒時 AI 會自動找遞補。</p>
-      <div class="scroll" style="max-height:330px;overflow-y:auto"><table class="res stack" id="res"><thead><tr><th>時段</th><th>收容所</th><th>工作</th><th>志工</th><th class="num">距離</th><th class="num">積分</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll" style="max-height:330px;overflow-y:auto"><table class="res stack" id="res"><thead><tr><th>時段</th><th>收容所</th><th>工作</th><th>志工</th><th class="num">距離</th><th class="num">缺口</th></tr></thead><tbody></tbody></table></div>
       <div id="phone"></div>
     </div>
   </div>
@@ -127,7 +127,7 @@ main{padding:clamp(18px,3vw,40px);max-width:1240px;width:100%}
     <div class="pool" id="pool"></div>
     <details class="how"><summary>AI 怎麼算缺口指數與排班</summary>
       <p class="small">缺口指數 = 缺人數 × 急迫度 × 動物數：原始值 = Σ（該工作缺人數 × 急迫度）×（1 + 在所動物數 ÷ 200）；急迫度：餵食・投藥 3、清潔 2、遛狗・社會化（陪伴散步）1。以本週最高值換算成 0–100 的缺口指數。</p>
-      <p class="small">排班：由缺口指數最高的時段開始，每個缺額挑「該時段有空、會這項工作、尚未排班、距離最近」的志工，每人每週最多 2 班。缺口 70 以上的時段補位積分 ×1.5、40–69 為 ×1.2，引導人力流向最缺的地方。每班記 2 點積分 × 倍數（積分可兌換獎勵、優先選班）；志工時數照實登錄，不加乘。</p>
+      <p class="small">排班：由缺口指數最高的時段開始，每個缺額挑「該時段有空、會這項工作、尚未排班、距離最近」的志工，每人每週最多 2 班。志工收到推播可一鍵接班；婉拒時 AI 自動推給下一位有空且最近的志工。</p>
       <p class="small mute">正式版會加入歷史出勤率、取消率與收容所評價，持續修正預測。</p>
     </details>
   </div>
@@ -424,15 +424,162 @@ tr.done td{opacity:.5}
 .lt{display:inline-flex;align-items:center;gap:6px;font-weight:700;border-radius:99px;padding:3px 10px;font-size:14px}
 .lt small{font-weight:500;opacity:.75}
 .lt.r{background:var(--redsoft);color:var(--red)}.lt.y{background:var(--ambersoft);color:#9a6512}.lt.g{background:var(--tealsoft);color:var(--teal)}
+.gmap-wrap{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:1000px){.gmap-wrap{grid-template-columns:1fr}}
+.gmap-frame{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:600px;background:var(--chip)}
+@media(max-width:600px){.gmap-frame{min-height:520px}.gm-tools{left:54px;gap:4px}.gm-tools .lbl{display:none}.gm-tools button{min-height:30px;padding:0 10px;font-size:12px}.gm-legend{font-size:11px;padding:6px 9px;gap:3px;right:12px}.gm-legend .ramp{width:70px}.gm-sh span{display:none}}
+#govMap{position:absolute;inset:0}
+.gm-tools{position:absolute;z-index:500;top:12px;left:58px;right:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+.gm-tools>*{pointer-events:auto}
+.gm-tools button{min-height:34px;padding:0 13px;border-radius:99px;font-size:13px;font-weight:700;background:#fff;color:#2a2220;border-color:#ddd;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.gm-tools button.on{background:#2a2220;color:#fff;border-color:#2a2220}
+.gm-tools .lbl{font-size:12px;font-weight:700;background:rgba(255,255,255,.92);color:#2a2220;padding:5px 9px;border-radius:8px;margin-left:6px}
+.gm-legend{position:absolute;z-index:500;left:12px;bottom:12px;background:rgba(255,255,255,.95);color:#2a2220;border-radius:12px;padding:9px 12px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.18);display:grid;gap:6px}
+.gm-legend .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gm-legend .ramp{width:120px;height:9px;border-radius:5px;background:linear-gradient(90deg,#f3c46b,#e9853b,#c8443b,#8f1f1a)}
+.gm-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid var(--c);background:#fff;vertical-align:-2px}
+.gm-sh{position:relative;width:0;height:0;--c:#2f7d74}
+.gm-sh.r{--c:#c8443b}.gm-sh.y{--c:#e9a23b}.gm-sh.g{--c:#2f7d74}
+.gm-sh b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;background:#fff;color:#2a2220;border:6px solid var(--c);font:900 14px/1 "Noto Sans TC",sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}
+.gm-sh b small{display:block;font-size:9px;font-weight:700;color:#76695f;margin-top:2px}
+.gm-sh span{position:absolute;left:0;top:calc(var(--s) / 2 + 4px);transform:translateX(-50%);white-space:nowrap;background:#2a2220;color:#fff;font:700 12px/1 "Noto Sans TC",sans-serif;padding:5px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.gm-rank{position:relative;width:0;height:0}
+.gm-rank b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#8f1f1a;color:#fff;font:900 13px/1 "Noto Sans TC",sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.gm-pulse{animation:gmp 1.3s ease-out 3}
+@keyframes gmp{from{stroke-width:3;stroke-opacity:1}to{stroke-width:40;stroke-opacity:0}}
+.gacts{display:flex;flex-direction:column;gap:10px}
+.gacts-h{font-weight:900;font-size:17px}.gacts-h span{font-size:13px;font-weight:500;color:var(--mute);margin-left:6px}
+.gmap-wrap .acts{grid-template-columns:1fr;margin:0;gap:10px;flex:1}
+.gmap-wrap .act{cursor:pointer;padding:12px 16px;gap:5px;transition:transform .15s,box-shadow .15s}
+.gmap-wrap .act:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.gmap-wrap .act.focus{outline:3px solid var(--c);outline-offset:2px}
+.gmap-wrap .act .aw{font-size:19px}.gmap-wrap .act .an b{font-size:28px}.gmap-wrap .act .ad{font-size:14px;padding:8px 10px}
+.gmap-wrap .act .go{font-size:12px;font-weight:700;color:var(--c)}
+.gsec{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
+.shs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+@media(max-width:1100px){.shs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.shs{grid-template-columns:1fr}}
+.shc{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:14px 16px;cursor:pointer;display:grid;gap:10px;--c:var(--teal)}
+.shc.r{--c:var(--red)}.shc.y{--c:var(--amber)}
+.shc:hover{box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.shc h4{margin:0;font-size:17px;font-weight:900;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.shc h4 small{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap}
+.bar{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13px}
+.bar .tr{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:5px;background:var(--bc)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar.r{--bc:var(--red)}.bar.y{--bc:var(--amber)}.bar.g{--bc:var(--teal)}.bar.n{--bc:#8e7f73}
+.ghead{margin-bottom:14px}.ghead .gt p{margin:6px 0 0;color:var(--mute)}.ghead .gt{margin-bottom:12px}
+.gleft{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* 三個主題色：結紮紅、人力琥珀、送養綠 */
+.tnr{--c:#c8443b}.man{--c:#c27c12}.ado{--c:#2f7d74}
+.tc{display:inline-block;font-size:12px;font-weight:800;line-height:1.6;color:#fff;background:var(--c);border-radius:99px;padding:0 8px;margin-right:4px}
+.gk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:1000px){.gk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gki{--c:#8e7f73;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:8px 14px;display:grid;gap:2px}
+.gki.tnr{--c:#c8443b}.gki.man{--c:#c27c12}.gki.ado{--c:#2f7d74}
+.gki .kt{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.gki .k{font-size:13px;font-weight:800;color:var(--c)}
+.gki .st{font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.gki .st.r{background:var(--redsoft);color:var(--red)}.gki .st.y{background:var(--ambersoft);color:#9a6512}.gki .st.g{background:var(--tealsoft);color:var(--teal)}
+.gki .kv{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gki b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}.gki b small{font-size:12px;font-weight:700;color:var(--mute);margin-left:2px}
+.gki .sp{width:96px;height:30px;flex:none;overflow:visible}
+.gki .sp .ln{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.gki .sp .ar{fill:var(--c);opacity:.13}.gki .sp .dt{fill:var(--c)}
+.gki .sp .rf{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
+.gki .s{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .why{font-size:13px;color:var(--mute);line-height:1.5}.act .why b{color:var(--c)}
+.act .ah .tc{margin-right:2px}.act .ah,.act .ah .go,.act .ah .tc{white-space:nowrap}
+.act .ah .go{font-size:12px}
+.gm-tools button.lay{display:inline-flex;align-items:center;gap:6px;color:#76695f;background:#fff}
+.gm-tools button.lay i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.gm-tools button.lay.on{background:var(--c);border-color:var(--c);color:#fff}.gm-tools button.lay.on i{background:#fff}
+.gm-sh.n{--c:#5b4e48}
+.gm-sh .bd{position:absolute;left:0;top:calc(var(--s) / 2 + 28px);transform:translateX(-50%);display:flex;gap:3px;white-space:nowrap}
+.gm-sh .bd em,.gm-bdl em{font:800 11px/1 "Noto Sans TC",sans-serif;font-style:normal;padding:4px 7px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.gm-bdl em{box-shadow:none;margin-right:2px}
+em.m.r{background:#c27c12;color:#fff}em.m.y{background:#f0c27a;color:#3a2a10}em.m.g{background:#fdf1dc;color:#9a6512}
+em.a.r{background:#2f7d74;color:#fff}em.a.y{background:#9fcdc6;color:#10302c}em.a.g{background:#e3f1ee;color:#2f7d74}
+/* 收容所精簡卡片、建議卡排版（所有尺寸共用） */
+.shc .chs{display:flex;flex-wrap:wrap;gap:5px}
+.ch{display:inline-flex;align-items:baseline;gap:4px;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.ch b{font-size:14px;font-variant-numeric:tabular-nums}
+.ch.r{background:var(--redsoft);color:var(--red)}.ch.y{background:var(--ambersoft);color:#9a6512}.ch.g{background:var(--tealsoft);color:var(--teal)}.ch.n{background:var(--chip);color:var(--mute)}
+.act .am{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.act .am b{font-size:30px;font-weight:900;color:var(--c);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.act .am b small{font-size:.5em;margin-left:2px}
+.act .an{font-size:13px;color:var(--mute);display:block}
+/* 桌機：一頁看完，不用捲動（依視窗高度自動壓縮） */
+@media(min-width:1001px){
+  main:has(#v-gov.on){max-width:none;height:100vh;padding:clamp(8px,1.6vh,16px) 20px}
+  #v-gov.on{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px);height:100%;animation:none}
+  #v-gov .ghead{display:flex;align-items:center;gap:18px;margin:0}
+  #v-gov .ghead .gt{flex:none;margin:0}
+  #v-gov .ghead h2{font-size:clamp(19px,3.2vh,28px);font-weight:900}
+  #v-gov .ghead .gt p{font-size:12px;margin-top:3px}
+  #v-gov .gone{flex:1;margin:0;padding:clamp(6px,1.2vh,12px) 16px;border-radius:14px}
+  #v-gov .gone b{font-size:clamp(13px,2vh,16px);line-height:1.4}
+  #v-gov .kpis{margin:0;gap:10px}
+  #v-gov .kpi{display:flex;align-items:baseline;gap:10px;padding:clamp(4px,1vh,9px) 14px;border-radius:12px}
+  #v-gov .kpi b{display:inline;font-size:clamp(17px,2.8vh,25px);white-space:nowrap}
+  #v-gov .kpi span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #v-gov .gmap-wrap{flex:1;min-height:0;margin:0;gap:12px;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr)}
+  #v-gov .gleft{gap:clamp(6px,1vh,10px);min-height:0}
+  #v-gov .gmap-frame{flex:1;min-height:0}
+  #v-gov .gsec{margin:0 0 5px}#v-gov .gsec h3{font-size:15px}#v-gov .gsec .small{font-size:12px}
+  #v-gov .shs{margin:0;gap:6px 8px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  #v-gov .shc{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:clamp(4px,.9vh,8px) 10px clamp(4px,.9vh,8px) 12px;border-radius:12px;border-left-width:5px}
+  #v-gov .shc h4{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v-gov .shc h4 small{display:none}
+  #v-gov .shc .chs{flex:none;flex-wrap:nowrap;gap:4px}
+  #v-gov .ch{font-size:11px;padding:1px 6px;gap:2px}#v-gov .ch b{font-size:13px}
+  #v-gov .shc h4{flex:none}
+  #v-gov .gacts{min-height:0;gap:6px}
+  #v-gov .gacts-h{font-size:15px}
+  #v-gov .gmap-wrap .acts{min-height:0;overflow:auto;grid-auto-rows:1fr;gap:clamp(6px,1vh,10px)}
+  #v-gov .gmap-wrap .act{padding:clamp(8px,2vh,20px) 18px;gap:clamp(4px,1vh,10px);border-top-width:5px;justify-content:center}
+  #v-gov .gmap-wrap .act .ah{font-size:13px}
+  #v-gov .gmap-wrap .act .aw{font-size:clamp(16px,2.6vh,22px)}
+  #v-gov .gmap-wrap .act .why{font-size:clamp(12px,1.8vh,14px)}
+  #v-gov .gmap-wrap .act .ad{margin-top:0;font-size:14px;padding:clamp(5px,1vh,10px) 12px}
+  #v-gov .gmap-wrap .acts{gap:clamp(8px,1.6vh,14px)}
+  #v-gov .gmap-wrap{gap:16px;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr)}
+  #v-gov .ghead .gt{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  #v-gov .ghead .gt p{font-size:13px;margin:0}
+  #v-gov .gk{margin:0;gap:10px}
+  #v-gov .gki{padding:clamp(4px,.9vh,8px) 14px}
+  #v-gov .gki b{font-size:clamp(18px,3vh,26px)}
+  #v-gov .gki .sp{height:clamp(20px,3.4vh,30px)}
+  #v-gov .gmap-wrap .act .as{display:none}
+  #v-gov .gfoot{display:none}
+  #v-gov .gm-legend{font-size:11px;padding:6px 10px;gap:3px}
+}
+@media(min-width:1001px) and (max-height:600px){
+  #v-gov .gki .s,#v-gov .ghead .gt p{display:none}
+  #v-gov .gmap-wrap .act .ad{display:none}
+}
 </style>
 <section class="view" id="v-gov">
-  <div class="head"><div><h2>本月資源，先投哪裡？</h2><p>給縣市動保機關的一頁決策：AI 把派工、建檔、獸醫、熱區通報的紀錄彙整成 3 個建議，每個都附上依據。只有彙整數字，不含個資。</p></div></div>
-  <div class="gone"><span class="lb">AI 結論</span><b id="govOne"></b></div>
-  <div class="acts" id="govActs"></div>
-  <div class="kpis" id="govK"></div>
-  <div class="card"><h3>各收容所狀況燈號 <span class="small mute" style="font-weight:500">🔴 需要處理　🟡 注意　🟢 正常</span></h3>
-    <div class="scroll"><table class="stack" id="govT"><thead><tr><th>收容所</th><th class="num">在所數</th><th>人力（缺口指數）</th><th>送養速度（平均等幾天）</th><th class="num">本月結紮</th></tr></thead><tbody></tbody></table></div>
-    <p class="small mute">示範數據。正式版的送養數由定期抓取農業部開放資料、比對下架動物推算；AI 只整理建議，預算與調度由動保機關決定。</p></div>
+  <div class="ghead">
+    <div class="gt"><h2>本月資源，先投哪裡？</h2><p>臺北・新北動保機關｜<span class="tc tnr">結紮</span><span class="tc man">人力</span><span class="tc ado">送養</span> 三色對應｜收容所為真實位置，數字為示範</p></div>
+  </div>
+  <div class="gk" id="govK"></div>
+  <div class="gmap-wrap">
+    <div class="gmap-frame">
+      <div class="gm-tools" id="govTools" role="group" aria-label="地圖圖層">
+        <span class="lbl">圖層</span>
+        <button type="button" data-l="hot" class="lay tnr on" aria-pressed="true"><i></i>結紮熱區</button>
+        <button type="button" data-l="man" class="lay man on" aria-pressed="true"><i></i>人力缺口</button>
+        <button type="button" data-l="ado" class="lay ado on" aria-pressed="true"><i></i>送養速度</button>
+        <button type="button" data-fit="1" style="margin-left:auto">⤢ 看全區</button>
+      </div>
+      <div id="govMap" role="region" aria-label="臺北・新北動保資源地圖"></div>
+      <div class="gm-legend" id="govLegend"></div>
+    </div>
+    <div class="gacts">
+      <div class="acts" id="govActs"></div>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -1150,6 +1297,7 @@ tr.done td{opacity:.5}
   window.__osm = {
     show() { map.invalidateSize(false); renderAll(); },
     top() { return [...TW_HOTSPOTS].sort((a, b) => b.pi - a.pi)[0]; },
+    hotspots() { return TW_HOTSPOTS; },
     totals() { return TW_HOTSPOTS.reduce((t, h) => (t.un += h.estUn, t.tot += h.estTot, t), { un: 0, tot: 0 }); }
   };
   renderAll();
@@ -1165,7 +1313,8 @@ const fmtD=d=>`${d.getMonth()+1}/${d.getDate()}`;
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3600)};
 
-const SH=['城北動物之家','河濱收容中心','山腳動物園區','港南收容所'];
+/* 真實收容所名稱（地址取自農業部「動物認領養」開放資料）；在所數、缺口等數字為示範 */
+const SH=['臺北市動物之家','板橋動物之家','新店動物之家','三芝動物之家'];
 const SHN=[86,142,64,118];
 const COATS=['橘','黑','白','虎斑','三花','黑白','棕','灰'];
 const CC={黑:'#2b2626',白:'#f3efe7',橘:'#e58d3a',虎斑:'#a3825a',三花:'#f3efe7',黑白:'#f3efe7',棕:'#8a5a3b',灰:'#8e9096'};
@@ -1248,7 +1397,7 @@ function renderHeat(){
   const cov=hi.length?Math.round(hi.filter(c=>idx(c)<70).length/hi.length*100):0;$('#k4').textContent=cov+'%';
 }
 function renderPlan(){
-  $('#res tbody').innerHTML=plan.length?plan.map((p,i)=>`<tr data-p="${i}" style="${p.st==='婉拒'?'opacity:.45;text-decoration:line-through':''}"><td>週${DAYS[p.d]}${SLOTS[p.t]}</td><td>${SH[p.s]}</td><td>${p.k}</td><td>${p.v}${p.sub?' <span class="tag">遞補</span>':''}</td><td class="num">${p.km} km</td><td class="num mult">×${p.m}</td></tr>`).join(''):'<tr><td colspan="6" class="mute">按「AI 自動排班」開始</td></tr>';
+  $('#res tbody').innerHTML=plan.length?plan.map((p,i)=>`<tr data-p="${i}" style="${p.st==='婉拒'?'opacity:.45;text-decoration:line-through':''}"><td>週${DAYS[p.d]}${SLOTS[p.t]}</td><td>${SH[p.s]}</td><td>${p.k}</td><td>${p.v}${p.sub?' <span class="tag">遞補</span>':''}</td><td class="num">${p.km} km</td><td class="num mult">${p.ci}</td></tr>`).join(''):'<tr><td colspan="6" class="mute">按「AI 自動排班」開始</td></tr>';
   $('#pool').innerHTML=V.map(v=>`<span class="vol ${v.shifts.length?'used':''}"><b>${v.n}</b> ${v.sk.join('・')}　可服務 ${v.av.map(a=>'週'+DAYS[a[0]]+(a[2]==='0'?'上':'下')).join(' ')}${v.shifts.length?'　已排 '+v.shifts.length+' 班':''}</span>`).join('');
 }
 function pick(c,k,exclude=[]){
@@ -1281,7 +1430,7 @@ $('#heat').onclick=e=>{const td=e.target.closest('td.c');if(!td)return;const c=c
   const ls=TASKS.filter(k=>c.orig[k]).map(k=>`${k} 缺 ${c.orig[k]}${c.orig[k]!==c.need[k]?`（已補 ${c.orig[k]-c.need[k]}）`:''}`);
   $('#cellInfo').innerHTML=`<b>${SH[c.s]}・週${DAYS[c.d]}${SLOTS[c.t]}</b>　缺口指數 ${idx(c)}　在所 ${SHN[c.s]} 隻<br>${ls.join('、')||'無缺口'}`};
 $('#res').onclick=e=>{const tr=e.target.closest('tr[data-p]');if(!tr)return;const i=+tr.dataset.p,p=plan[i];if(p.st==='婉拒')return;
-  $('#phone').innerHTML=`<div class="phone"><div class="small" style="opacity:.7">推播預覽・收容助手</div><div class="n"><b>${p.v}，${SH[p.s]} 需要你！</b><br>週${DAYS[p.d]}${SLOTS[p.t]}缺「${p.k}」人手，缺口指數 ${p.ci}，距離你 ${p.km} 公里。補位積分 ×${p.m}（${(2*p.m).toFixed(1)} 點），志工時數照實登錄。</div><div class="act"><button class="btn teal" id="acc">接受</button><button id="dec">婉拒</button></div></div>`;
+  $('#phone').innerHTML=`<div class="phone"><div class="small" style="opacity:.7">推播預覽・收容助手</div><div class="n"><b>${p.v}，${SH[p.s]} 需要你！</b><br>週${DAYS[p.d]}${SLOTS[p.t]}缺「${p.k}」人手，缺口指數 ${p.ci}，距離你 ${p.km} 公里。不方便可直接婉拒，系統會自動找下一位。</div><div class="act"><button class="btn teal" id="acc">接受</button><button id="dec">婉拒</button></div></div>`;
   $('#acc').onclick=()=>{p.st='接受';toast(`${p.v} 已接受，收容所會收到確認通知`);$('#phone').innerHTML=''};
   $('#dec').onclick=()=>{
     p.st='婉拒';const v=V.find(x=>x.n===p.v);v.shifts.splice(v.shifts.indexOf(p.d+'-'+p.t),1);
@@ -1506,32 +1655,100 @@ $('#aT').onclick=e=>{const r=e.target.closest('[data-a]');if(r){selA=r.dataset.a
 $('#kindF').onclick=e=>{const b=e.target.closest('button');if(!b)return;kf=b.dataset.k;$$('#kindF button').forEach(x=>x.classList.toggle('on',x===b));renderAnimals()};
 
 
-/* ---------- 7. 政府儀表板 ---------- */
+/* ---------- 7. 政府儀表板（臺北・新北地圖版） ---------- */
 const GS=[{d:48,r:.42,t:34},{d:96,r:.28,t:51},{d:71,r:.36,t:22},{d:133,r:.21,t:18}];
+/* 收容所真實座標（OpenStreetMap）與地址（農業部開放資料） */
+const GPOS=[[25.0629,121.6085,'內湖','臺北市內湖區安美街191號'],[24.9957,121.4482,'板橋','新北市板橋區板城路28-1號'],[24.9273,121.4909,'新店','新北市新店區安泰路235號'],[25.2267,121.5383,'三芝','新北市三芝區青山路']];
+const gapC=g=>g>=60?'r':g>=40?'y':'g',adoC=d=>d>=100?'r':d>=70?'y':'g';
+const gapW={r:'嚴重缺人',y:'偏缺',g:'足夠'},adoW={r:'很慢',y:'偏慢',g:'正常'};
+const hotCol=pi=>pi>=85?'#8f1f1a':pi>=75?'#c8443b':pi>=65?'#e9853b':'#f3c46b';
+let gmap=null,gL={},gOn={hot:true,man:true,ado:true},G=null,gFocus=null;
+function govHot(){const all=window.__osm&&window.__osm.hotspots?window.__osm.hotspots():[];return all.filter(h=>/^(台北|新北)/.test(h.name)).sort((a,b)=>b.pi-a.pi)}
+function shPop(i){const g=G.gap[i],d=GS[i].d,lt=(c,w,v)=>`<span class="lt ${c}">${w}<small>${v}</small></span>`;
+  return `<b style="font-size:15px">${SH[i]}</b>　<span class="mute">在所 ${G.nOf(i)} 隻</span><div class="mute" style="font-size:12px">${GPOS[i][3]}</div><div style="display:grid;gap:4px;margin-top:6px">
+  <div><span class="tc man">人力</span> ${lt(gapC(g),gapW[gapC(g)],'缺口 '+g)}</div><div><span class="tc ado">送養</span> ${lt(adoC(d),adoW[adoC(d)],'等 '+d+' 天')}</div><div><span class="tc tnr">結紮</span> 本月 <b>${GS[i].t}</b> 隻</div></div>`}
+function drawGov(){
+  if(!gmap||!G)return;
+  gL.hot.clearLayers();gL.sh.clearLayers();
+  if(gOn.hot)G.hots.forEach((h,k)=>{const top=k<3,c=top?'#c8443b':'#e0786e';
+    L.circleMarker([h.lat,h.lng],{radius:top?10+h.estUn*.8:5+h.estUn*.45,color:c,weight:top?2:1,opacity:top?1:.6,fillColor:c,fillOpacity:top?.45:.35}).bindTooltip(`<b>${h.name}</b><br>結紮指數 ${h.pi}・未結紮約 ${h.estUn} 隻`,{direction:'top'}).addTo(gL.hot);
+    if(top)L.marker([h.lat,h.lng],{icon:L.divIcon({className:'',html:`<div class="gm-rank"><b>${k+1}</b></div>`,iconSize:[0,0]}),interactive:false,zIndexOffset:400}).addTo(gL.hot)});
+  SH.forEach((s,i)=>{const n=G.nOf(i),sz=Math.round(38+n/8),g=G.gap[i],d=GS[i].d,gc=gapC(g),dc=adoC(d);
+    const bd=(gOn.man?`<em class="m ${gc}">${gc==='r'?'⚠ ':''}人力 ${g}</em>`:'')+(gOn.ado?`<em class="a ${dc}">${dc==='r'?'⚠ ':''}送養 ${d}天</em>`:'');
+    L.marker([GPOS[i][0],GPOS[i][1]],{icon:L.divIcon({className:'',html:`<div class="gm-sh n" style="--s:${sz}px"><b>${n}<small>隻</small></b><span>${s}</span>${bd?`<div class="bd">${bd}</div>`:''}</div>`,iconSize:[0,0]}),zIndexOffset:800,title:s}).bindPopup(shPop(i)).addTo(gL.sh)});
+  const rows=[];
+  if(gOn.hot)rows.push(`<div class="row"><span class="gm-rank" style="display:inline-block;width:auto;height:auto"><b style="position:static;transform:none;width:18px;height:18px;font-size:11px">1</b></span> 結紮熱區前 3 名・淡紅點為其他熱區</div>`);
+  if(gOn.man||gOn.ado)rows.push(`<div class="row gm-bdl">${gOn.man?'<em class="m r">人力缺口</em>':''}${gOn.ado?'<em class="a r">送養等待天數</em>':''} 顏色越深越需處理，⚠＝最嚴重</div>`);
+  rows.push(`<div class="row">收容所圓圈數字＝在所隻數</div>`);
+  $('#govLegend').innerHTML=rows.join('');
+}
+function syncTools(){$$('#govTools .lay').forEach(b=>{const on=gOn[b.dataset.l];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function govFocus(f,lay){
+  $$('#govActs .act').forEach(x=>x.classList.toggle('focus',x.dataset.f===f&&x.dataset.l===lay));
+  if(!gmap)return;
+  if(lay&&!gOn[lay]){gOn[lay]=true;syncTools();drawGov()}
+  gFocus=f;gL.fx.clearLayers();
+  let ll,pop=null;
+  if(f==='hot'){const h=G.hots[0];ll=[h.lat,h.lng];
+    pop=`<b>${h.name}</b><br>結紮指數 ${h.pi}（臺北・新北第 1）<br>約 ${h.estTot} 隻，未結紮 ${h.estUn} 隻`}
+  else{const i=+f.split(':')[1];ll=[GPOS[i][0],GPOS[i][1]];pop=shPop(i)}
+  gmap.flyTo(ll,13.5,{duration:.9});
+  setTimeout(()=>{L.circleMarker(ll,{radius:26,color:'#c8443b',weight:3,fill:false,className:'gm-pulse',interactive:false}).addTo(gL.fx);L.popup({offset:[0,-14]}).setLatLng(ll).setContent(pop).openOn(gmap)},950);
+}
+function govFit(){const pts=[...G.hots.slice(0,10).map(h=>[h.lat,h.lng]),...GPOS.map(p=>[p[0],p[1]])];gmap.fitBounds(pts,{paddingTopLeft:[40,70],paddingBottomRight:[40,135]})}
+function govShow(){
+  if(typeof L==='undefined')return;
+  if(!gmap){
+    gmap=L.map('govMap',{zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90});
+    L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/EPSG:3857/{z}/{y}/{x}',{maxZoom:19,minZoom:7,attribution:'&copy; 內政部國土測繪中心 臺灣通用電子地圖'}).addTo(gmap);
+    gL.hot=L.layerGroup().addTo(gmap);gL.sh=L.layerGroup().addTo(gmap);gL.fx=L.layerGroup().addTo(gmap);
+    gmap.on('click',()=>{gL.fx.clearLayers()});
+    gmap.invalidateSize(false);govFit();drawGov();
+  }else{gmap.invalidateSize(false);drawGov()}
+  setTimeout(()=>{gmap.invalidateSize(false);if(!gFocus)govFit()},350);
+}
+$('#govTools').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fit&&gmap){gmap.closePopup();gL.fx.clearLayers();gFocus=null;$$('#govActs .act').forEach(x=>x.classList.remove('focus'));govFit();return}
+  if(b.dataset.l){gOn[b.dataset.l]=!gOn[b.dataset.l];syncTools();drawGov()}};
+window.addEventListener('resize',()=>{if(!gmap)return;gmap.invalidateSize(false);clearTimeout(gmap._rf);gmap._rf=setTimeout(()=>{if(!gFocus&&G)govFit()},200)});
+$('#govActs').onclick=e=>{const c=e.target.closest('[data-f]');if(c)govFocus(c.dataset.f,c.dataset.l)};
+$('#govActs').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const c=e.target.closest('[data-f]');if(c){e.preventDefault();govFocus(c.dataset.f,c.dataset.l)}}};
 function renderGov(){
   const gap=SH.map((_,s)=>{const cs=cells.filter(c=>c.s===s);return Math.round(cs.reduce((x,c)=>x+idx(c),0)/cs.length)});
-  const nOf=i=>SHN[i]+A.filter(a=>a.days===0&&a.sh===i).length,tot=SH.reduce((x,_,i)=>x+nOf(i),0),osm=window.__osm,top=osm?osm.top():{name:'—',pi:0,estUn:0,estTot:0},sum=osm?osm.totals():{un:0,tot:0};
+  const nOf=i=>SHN[i]+A.filter(a=>a.days===0&&a.sh===i).length,tot=SH.reduce((x,_,i)=>x+nOf(i),0);
+  const hots=govHot(),top=hots[0]||{name:'—',pi:0,estUn:0,estTot:0},un=hots.reduce((x,h)=>x+h.estUn,0);
+  G={gap,nOf,hots};
   const avgD=Math.round(GS.reduce((x,g,i)=>x+g.d*SHN[i],0)/SHN.reduce((a,b)=>a+b,0)),avgR=Math.round(GS.reduce((x,g,i)=>x+g.r*SHN[i],0)/SHN.reduce((a,b)=>a+b,0)*100);
+  const avgG=Math.round(gap.reduce((a,b)=>a+b,0)/gap.length),shortN=gap.filter(g=>g>=60).length,tnrM=GS.reduce((x,g)=>x+g.t,0);
+  /* 近 6 個月趨勢（示範）＋參考線，讓人一眼看出偏高或偏低 */
+  const spark=(vals,ref)=>{const all=[...vals,ref],mn=Math.min(...all),mx=Math.max(...all),sp=(mx-mn)||1,W=96,H=30,P=3;
+    const y=v=>(H-P-(v-mn)/sp*(H-2*P)).toFixed(1),x=i=>(P+i*(W-2*P)/(vals.length-1)).toFixed(1);
+    const pts=vals.map((v,i)=>x(i)+','+y(v)).join(' ');
+    return `<svg class="sp" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="0" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" class="rf"/><polygon points="${x(0)},${H} ${pts} ${x(vals.length-1)},${H}" class="ar"/><polyline points="${pts}" class="ln"/><circle cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="3" class="dt"/></svg>`};
+  const kpi=(cls,k,num,unit,vals,ref,refTxt,st,stC)=>{const pv=vals[vals.length-2],dl=Math.round((num-pv)/pv*100);
+    return `<div class="gki ${cls}"><div class="kt"><span class="k">${k}</span><span class="st ${stC}">${st}</span></div><div class="kv"><b>${num}<small>${unit}</small></b>${spark(vals,ref)}</div><span class="s">${refTxt}・比上月 ${dl>=0?'▲':'▼'}${Math.abs(dl)}%</span></div>`};
+  const CAP=460,TNR_GOAL=120,GAP_WARN=40,ADO_GOAL=60;
+  $('#govK').innerHTML=
+    kpi('','在所動物',tot,'隻',[372,381,395,388,402,tot],CAP,`容量 ${CAP} 隻`,tot>=CAP*.9?'接近滿載':tot>=CAP*.75?'偏多':'正常',tot>=CAP*.9?'r':tot>=CAP*.75?'y':'g')+
+    kpi('tnr','本月結紮',tnrM,'隻',[88,96,104,98,117,tnrM],TNR_GOAL,`目標 ${TNR_GOAL} 隻`,tnrM>=TNR_GOAL?'達標':'未達標',tnrM>=TNR_GOAL?'g':'y')+
+    kpi('man','人力缺口',avgG,'/100',[41,44,46,45,50,avgG],GAP_WARN,`超過 ${GAP_WARN} 算缺人`,avgG>=60?'嚴重缺人':avgG>=GAP_WARN?'偏缺':'足夠',avgG>=60?'r':avgG>=GAP_WARN?'y':'g')+
+    kpi('ado','平均等認養',avgD,'天',[104,101,98,96,95,avgD],ADO_GOAL,`目標 ${ADO_GOAL} 天內`,avgD>=100?'很慢':avgD>=ADO_GOAL+10?'偏慢':'正常',avgD>=100?'r':avgD>=ADO_GOAL+10?'y':'g');
   const worst=GS.reduce((b,g,i)=>g.d>GS[b].d?i:b,0),gw=gap.indexOf(Math.max(...gap));
   const wc=cells.filter(c=>c.s===gw).sort((a,b)=>idx(b)-idx(a))[0],tk=TASKS.filter(k=>wc.need[k]).sort((a,b)=>wc.need[b]*URG[b]-wc.need[a]*URG[a]).slice(0,2);
   const when=`週${DAYS[wc.d]}${SLOTS[wc.t]}`;
-  $('#govOne').textContent=`本月先做三件事：${top.name} 優先 TNR、補${SH[gw]}${when}的人力、幫${SH[worst]}加速送養。`;
-  const card=(cls,n,tag,what,num,numTxt,todo,src)=>`<div class="act ${cls}"><div class="ah"><i>${n}</i>${tag}</div><div class="aw">${what}</div><div class="an"><b>${num}</b>${numTxt}</div><div class="ad">→ ${todo}</div><div class="as">依據：${src}</div></div>`;
+  const card=(cls,f,n,theme,q,what,why,todo)=>`<div class="act ${cls}" data-f="${f}" data-l="${cls==='tnr'?'hot':cls}" role="button" tabindex="0" title="點一下在地圖上看位置"><div class="ah"><i>${n}</i><span class="tc ${cls}">${theme}</span>${q}<span class="go" style="margin-left:auto">📍 位置</span></div><div class="aw">${what}</div><div class="why">${why}</div><div class="ad">👉 ${todo}</div></div>`;
   $('#govActs').innerHTML=[
-    card('tnr',1,'結紮預算 先投哪區',top.name,top.pi,`結紮指數（全台熱區第 1）<br>約 ${top.estTot} 隻，未結紮 ${top.estUn} 隻`,'下一次 TNR 捕捉先排這一區','熱區地圖・民眾拍照通報'),
-    card('man',2,'志工人力 先補哪裡',`${SH[gw]}・${when}`,idx(wc),`缺口指數（0–100）<br>最缺：${tk.join('、')||'照護'}`,'該時段補位積分 ×1.5，已推播附近志工','AI 志工派工・排班紀錄'),
-    card('ado',3,'送養 先幫哪一所',SH[worst],GS[worst].d+' 天',`平均要等這麼久才被認養<br>全縣平均 ${avgD} 天・送養率 ${Math.round(GS[worst].r*100)}%`,'認養活動與網站曝光名額，先給這一所','拍照建檔・送養紀錄')
+    card('tnr','hot',1,'結紮','先去哪抓紮？',top.name.replace(/^(台北|新北)・/,''),`這裡<b>未結紮的流浪犬貓最多</b>（約 ${top.estUn} 隻），排臺北・新北第 1`,'下一次 TNR 捕捉，先排這裡'),
+    card('man','sh:'+gw,2,'人力','哪裡最缺人？',`${SH[gw]}・${when}`,`這個時段<b>${tk.join('、')||'照護'}</b>沒人做，缺口指數 <b>${idx(wc)}</b>（滿分 100）`,'已通知附近志工補位'),
+    card('ado','sh:'+worst,3,'送養','哪一所要幫忙？',SH[worst],`動物平均要等 <b>${GS[worst].d} 天</b>才被認養，全區平均 ${avgD} 天`,'認養活動和網站曝光，先給這一所')
   ].join('');
-  $('#govK').innerHTML=[[tot+' 隻','4 所在所動物'],[avgD+' 天','平均要等幾天才被認養'],[avgR+'%','近 90 天送養率'],[sum.un+' / '+sum.tot,'街頭未結紮／通報總數']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
-  const lt=(c,word,v)=>`<span class="lt ${c}">${word}<small>${v}</small></span>`;
-  $('#govT tbody').innerHTML=SH.map((s,i)=>{const g=gap[i],d=GS[i].d;
-    return `<tr><td><b>${s}</b></td><td class="num">${nOf(i)}</td><td>${g>=60?lt('r','🔴 嚴重缺人',g):g>=40?lt('y','🟡 偏缺',g):lt('g','🟢 足夠',g)}</td><td>${d>=100?lt('r','🔴 很慢',d+' 天'):d>=70?lt('y','🟡 偏慢',d+' 天'):lt('g','🟢 正常',d+' 天')}</td><td class="num">${GS[i].t} 隻</td></tr>`}).join('');
+  drawGov();
 }
 
 /* ---------- 路由 ---------- */
 const VIEWS=['dispatch','intake','vet','map','animals','gov'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dispatch';
-  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));window.scrollTo(0,0);if(v==='map'&&window.__osm)requestAnimationFrame(()=>window.__osm.show())}
+  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));window.scrollTo(0,0);if(v==='map'&&window.__osm)requestAnimationFrame(()=>window.__osm.show());if(v==='gov')requestAnimationFrame(govShow)}
 window.addEventListener('hashchange',route);
 
 reset();renderVet();renderMap();renderAnimals();renderGov();live();route();

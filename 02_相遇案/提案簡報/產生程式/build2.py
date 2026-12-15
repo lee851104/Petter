@@ -215,7 +215,7 @@ S.append(f'''<section class="slide">
     <div class="user4">
       {ucol("user","想認養的人","做測驗・填問卷","知道哪隻適合我",True)}
       {ucol("home","收容所人員","看順位與風險","提早介入、少退養")}
-      {ucol("gov","縣市政府","看彙整報表","調整宣導重點")}
+      {ucol("gov","政府機關","看彙整報表","調整宣導重點")}
       {ucol("shop","企業","贊助回報獎勵","觸及長期新飼主")}
     </div>
   </div>
@@ -259,7 +259,7 @@ S.append(f'''<section class="slide">
       <div class="w-cat reveal d1">{ic("user",88,"#D9600E",1.6)}<b>小美</b><span>28 歲・租屋上班族</span><span>第一次養貓</span></div>
       <div class="w-steps" style="grid-template-columns:repeat(5,1fr)">
         <div class="w-line"></div>
-        {wstep("STEP 1","認養前","clip","測驗＋試算","分數 27 → 知道補什麼")}
+        {wstep("STEP 1","認養前","clip","測驗＋試算","分數 10 → 知道補什麼")}
         {wstep("STEP 2","認養時","heart","AI 配對","推薦安靜的「奶茶」")}
         {wstep("STEP 3","認養時","flag","依順位面談","7 天申請・48 時回覆")}
         {wstep("STEP 4","3 個月後","chat","回報：要搬家","AI 判定高風險","last")}
@@ -310,12 +310,12 @@ S.append(f'''<section class="slide">
         <div class="ar-users">{aruser("user","認養人")}{aruser("home","收容所")}{aruser("gov","政府")}{aruser("shop","企業")}</div>
         <div class="ar-platform"><div class="ar-ptag">相遇平台・手機網頁</div>
           <div class="ar-cols">
-            {arcol("clip","飼養前評估","OCR 健檢辨識・算分",d=1,st=("half","算分可操作・OCR 規劃中"))}
-            {arcol("heart","雙向配對","特徵合拍度・推薦理由",True,2,st=("half","可操作・權重為示範值"))}
-            {arcol("book","知識庫問答","RAG 檢索・附來源",d=3,st=("plan","示範題庫・RAG 規劃中"))}
-            {arcol("shield","送養後守護","文字判讀・風險三級",True,4,st=("live","已接 LLM 判讀"))}
+            {arcol("clip","飼養前評估","OCR 文字辨識・自動評分",d=1,st=("live","AI 亮點：拍照讀健檢，免打字"))}
+            {arcol("heart","雙向配對","特徵相似度・可解釋 AI（XAI）",True,2,st=("live","AI 亮點：雙向推薦，說得出理由"))}
+            {arcol("book","知識庫問答","RAG 檢索增強生成・附來源",d=3,st=("live","AI 亮點：回答附出處，不亂編"))}
+            {arcol("shield","送養後守護","LLM 語意判讀・風險三級",True,4,st=("live","AI 亮點：大型語言模型自動預警"))}
           </div>
-          <div class="ar-human">{ic("check",24,"#0E8A7E")}每個 AI 結果都由<b>人確認</b>後才生效<span class="ar-leg">標籤＝目前完成度</span></div>
+          <div class="ar-human">{ic("check",24,"#0E8A7E")}每個 AI 結果都由<b>人確認</b>後才生效<span class="ar-leg">標籤＝AI 亮點</span></div>
         </div>
         <div class="ar-flow"><i></i><i></i><i></i></div>
         <div class="ar-data reveal d4">
@@ -359,10 +359,10 @@ S.append(f'''<section class="slide">
 S.append(f'''<section class="slide">
   {hdr(5,"Demo／Prototype 展示",'已做出<span class="red">可實際操作的網頁原型</span>')}
   <div class="slide-body">
-    <div class="dm-grid">
-      <div class="dm-tile reveal d1"><div class="dm-img" style="background-image:url({shot('now_prep',1200)})"></div><div class="dm-cap">{ic("clip",28)}<b>準備評估・成本試算</b></div></div>
-      <div class="dm-tile reveal d2"><div class="dm-img" style="background-image:url({shot('now_find',1200)})"></div><div class="dm-cap">{ic("heart",28)}<b>雙向配對・真實收容照片</b></div></div>
-      <div class="dm-tile reveal d3"><div class="dm-img" style="background-image:url({shot('now_risk',1200)})"></div><div class="dm-cap">{ic("shield",28)}<b>送養後回報・LLM 判讀</b></div></div>
+    <div class="dm-grid" style="grid-template-columns:1.083fr 1.519fr 1.141fr;align-items:start">
+      <div class="dm-tile reveal d1"><img src="{shot('now_prep2',1100)}" alt="" style="display:block;width:100%;height:auto;border-bottom:1px solid var(--border)"><div class="dm-cap">{ic("clip",28)}<b>準備評估・成本試算</b></div></div>
+      <div class="dm-tile reveal d2"><img src="{shot('now_find2',1100)}" alt="" style="display:block;width:100%;height:auto;border-bottom:1px solid var(--border)"><div class="dm-cap">{ic("heart",28)}<b>雙向配對・真實收容照片</b></div></div>
+      <div class="dm-tile reveal d3"><img src="{shot('now_risk2',1100)}" alt="" style="display:block;width:100%;height:auto;border-bottom:1px solid var(--border)"><div class="dm-cap">{ic("shield",28)}<b>送養後回報・LLM 判讀</b></div></div>
     </div>
     <div class="dm-row reveal d4">
       <div class="dm-more"><em>另外還有</em><span>{ic("chat",24,"#525E70")}一句話找寵物</span><span>{ic("flag",24,"#525E70")}申請與順位</span><span>{ic("book",24,"#525E70")}知識庫問答</span><span>{ic("alert",24,"#525E70")}求助分流</span></div>
@@ -569,5 +569,13 @@ html = (head_css + EXTRA_CSS + '</style>\n</head>\n<body>\n' + logo +
         '\n<div class="deck-viewport">\n  <div class="deck-stage" id="stage">\n    <div class="progress-bar" id="progressBar"></div>\n' +
         body + '\n  </div>\n</div>\n\n' + tail)
 html = html.replace('<span class="counter" id="counter">01 / 14</span>', '<span class="counter" id="counter">01 / 13</span>')
+def renumber(html):
+    """頁碼依實際頁序重編：封面與封底不標，其餘標「NN / 總頁數」。"""
+    parts = html.split('<section class="slide')
+    total = len(parts) - 1
+    for i in range(2, total):
+        parts[i] = re.sub(r'(<span class="page-num">)[^<]*(</span>)', rf'\g<1>{i:02d} / {total}\g<2>', parts[i], count=1)
+    return '<section class="slide'.join(parts)
+html = renumber(html)
 open(OUT, 'w', encoding='utf-8').write(html)
 print('ok', len(html))

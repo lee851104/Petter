@@ -64,7 +64,7 @@ CLOSING = '''<section class="slide slide-end">
     </g>
   </svg>
   <div class="end-top">
-    <div class="mt-kicker reveal d1"><i></i>謝謝聆聽<i></i></div>
+    <div class="mt-kicker reveal d1"><i></i>謝謝聆聽｜相遇・AI 雙向認養守護平台<i></i></div>
     <h1 class="reveal d2"><span class="h">人</span>和<span class="p">牠</span>，在這裡<span class="c">相遇</span></h1>
     <div class="end-sub reveal d3">準備好的人，遇見適合的牠，<b>一起走到終老</b></div>
   </div>

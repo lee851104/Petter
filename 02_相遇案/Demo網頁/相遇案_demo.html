@@ -169,11 +169,12 @@ input.err{border-color:var(--red);background:var(--red-soft)}
 .push b{color:var(--navy)}
 .pets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .pet{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative}
-.pet .pic{background:var(--brand-soft);height:124px;display:grid;place-items:center;overflow:hidden}
-.pet .pic img.ph{width:100%!important;height:100%!important;border-radius:0!important}
+.pet .pic{background:var(--brand-soft);height:150px;display:grid;place-items:center;overflow:hidden;position:relative}
+.pet .pic img.ph{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:0!important;object-fit:contain!important}
+.pet .pic img.bgph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px) brightness(.8) saturate(1.1);transform:scale(1.2)}
 .phsrc{font-size:12px;color:var(--muted);margin-top:-4px}
-.pet .tag{position:absolute;top:10px;left:10px;background:var(--yellow);color:#4A3500;font-size:12px;font-weight:900;padding:1px 9px;border-radius:999px}
-.pet .rk1{position:absolute;top:10px;right:10px;background:var(--navy);color:#fff;font-size:12px;font-weight:900;padding:1px 9px;border-radius:999px}
+.pet .tag{z-index:2;position:absolute;top:10px;left:10px;background:var(--yellow);color:#4A3500;font-size:12px;font-weight:900;padding:1px 9px;border-radius:999px}
+.pet .rk1{z-index:2;position:absolute;top:10px;right:10px;background:var(--navy);color:#fff;font-size:12px;font-weight:900;padding:1px 9px;border-radius:999px}
 .pet .bd{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .pet .nm b{font-size:19px;font-weight:900;color:var(--navy)}
 .pet .nm span{font-size:13px;color:var(--muted);margin-left:6px}
@@ -298,6 +299,23 @@ input.err{border-color:var(--red);background:var(--red-soft)}
 .album figure{margin:0;flex:0 0 auto;text-align:center;font-size:11.5px;color:var(--muted)}
 .album img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;cursor:zoom-in}
 @media (max-width:1000px){.page.on{display:flex;flex-direction:column}.pets,.bonus{grid-template-columns:1fr 1fr}header p,.st small{display:none}.pm-body{grid-template-columns:1fr}}
+.hc-up{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hc-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+.hc-img{position:relative;border-radius:14px;overflow:hidden;border:1px solid #E6DFD6;background:#F7F3EE}
+.hc-img img,.hc-img svg{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
+.hc-line{display:none}.hc-img.scanning .hc-line{display:block;position:absolute;left:0;right:0;height:3px;background:var(--brand);box-shadow:0 0 14px var(--brand);animation:hcScan 1.1s ease-in-out infinite alternate}
+.hc-img.scanning::after{content:'';position:absolute;inset:0;background:#fff3}
+@keyframes hcScan{from{top:4%}to{top:94%}}
+.hc-res{display:flex;flex-direction:column;gap:10px}
+.hc-wait{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;padding:20px 0}
+.hc-wait .dot{width:10px;height:10px;border-radius:50%;background:var(--brand);animation:hcPulse .8s infinite alternate}
+@keyframes hcPulse{from{opacity:.3}to{opacity:1}}
+.hc-t{width:100%;border-collapse:collapse;font-size:14.5px}
+.hc-t th{text-align:left;color:var(--muted);font-weight:700;padding:7px 8px;white-space:nowrap;width:92px}
+.hc-t td{padding:7px 8px;font-weight:800;color:var(--navy)}
+.hc-t tr+tr{border-top:1px solid #EEE8E1}
+.hc-t em{font-style:normal;color:var(--green);font-size:12.5px;font-weight:800;margin-left:4px}
+@media(max-width:700px){.hc-wrap{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -531,6 +549,39 @@ function quizModal(){
     <div class="btns"><button class="btn" data-act="close">${quizN()===3?'完成':'稍後再做'}</button></div>`);
 }
 
+
+/* 健檢紀錄本：拍照 → AI 辨識（Demo 為模擬結果，正式版接 OCR 模型） */
+const HC_SAMPLE=`<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<rect x="6" y="6" width="308" height="208" rx="10" fill="#FFFDF7" stroke="#D9CFC0" stroke-width="2"/>
+<rect x="6" y="6" width="308" height="34" rx="10" fill="#2E7D6B"/><rect x="6" y="28" width="308" height="12" fill="#2E7D6B"/>
+<text x="20" y="29" fill="#fff" font-size="15" font-weight="700">犬貓健康手冊・預防注射紀錄</text>
+<g font-size="11" fill="#3B3B3B"><text x="20" y="62">寵物名：小橘　品種：米克斯（貓）</text><text x="20" y="80">晶片號碼：900 *** *** 1234</text></g>
+<g stroke="#CFC6B8"><line x1="20" y1="92" x2="300" y2="92"/><line x1="20" y1="114" x2="300" y2="114"/><line x1="20" y1="136" x2="300" y2="136"/><line x1="20" y1="158" x2="300" y2="158"/><line x1="20" y1="180" x2="300" y2="180"/><line x1="110" y1="92" x2="110" y2="180"/><line x1="210" y1="92" x2="210" y2="180"/></g>
+<g font-size="11" font-weight="700" fill="#555"><text x="26" y="107">日期</text><text x="116" y="107">項目</text><text x="216" y="107">獸醫師</text></g>
+<g font-size="11" fill="#1F3A8A" font-style="italic"><text x="26" y="129">2026/03/12</text><text x="116" y="129">狂犬病疫苗</text><text x="216" y="129">林醫師</text>
+<text x="26" y="151">2026/05/20</text><text x="116" y="151">三合一疫苗</text><text x="216" y="151">林醫師</text>
+<text x="26" y="173">2026/10/05</text><text x="116" y="173">年度健檢</text><text x="216" y="173">陳醫師</text></g>
+<circle cx="268" cy="196" r="14" fill="none" stroke="#C0392B" stroke-width="2" opacity=".75"/><text x="257" y="200" font-size="9" fill="#C0392B" opacity=".8">醫院章</text></svg>`;
+function healthModal(){openModal(`<h2>🩺 健檢紀錄本（+15 分）</h2>
+  <p class="sub">拍下寵物健康手冊的疫苗／健檢頁，AI 會讀出日期與項目，確認無誤就加分，不用自己打字。</p>
+  <div class="hc-up"><label class="btn">📷 拍照或上傳照片<input type="file" id="hcFile" accept="image/*" capture="environment" hidden></label>
+  <span class="sub">沒有手冊？</span><button class="btn ghost" data-act="hcSample">用示範紀錄本試試</button></div>
+  <div class="note info">Demo 顯示的是模擬辨識結果；正式版接 OCR 文字辨識模型讀取照片內容。</div>
+  <div class="btns"><button class="btn ghost" data-act="close">取消</button></div>`);}
+function healthScan(src){
+  const img=src?`<img src="${src}" alt="健檢紀錄照片">`:HC_SAMPLE;
+  openModal(`<h2>🩺 AI 辨識中…</h2><div class="hc-wrap"><div class="hc-img scanning">${img}<i class="hc-line"></i></div>
+    <div class="hc-res"><div class="hc-wait"><span class="dot"></span>正在讀取照片上的文字…</div></div></div>`,true);
+  setTimeout(()=>{if(!$('#mbox .hc-wrap'))return;
+    $('#mbox h2').textContent='🩺 AI 讀到這些內容';$('#mbox .hc-img').classList.remove('scanning');
+    const rows=[['寵物名','小橘（米克斯貓）'],['晶片號碼','900 *** *** 1234'],['狂犬病疫苗','2026/03/12','ok','一年內有效'],['三合一疫苗','2026/05/20','ok','一年內有效'],['年度健檢','2026/10/05','ok','近 3 個月']];
+    $('#mbox .hc-res').innerHTML=`<table class="hc-t">${rows.map(([k,v,ok,n])=>`<tr><th>${k}</th><td>${v}${ok?` <em>✔ ${n}</em>`:''}</td></tr>`).join('')}</table>
+      <div class="note ok">疫苗都在有效期限內，健檢紀錄完整，可加 <b>15 分</b>。</div>
+      <p class="sub">讀錯了？可以重拍；正式版也能手動修正欄位，並由收容所抽查原本。</p>
+      <div class="btns"><button class="btn ghost" data-act="hcRetry">重拍</button><button class="btn green" data-act="hcOk">確認無誤，加 15 分</button></div>`;
+  },1600);
+}
+
 /* ================= ② 找到牠 ================= */
 function renderFind(){
   const M=matchList(),m=meVec(),list=M.ok,pages=Math.max(1,Math.ceil(list.length/3));S.page=Math.min(S.page,pages-1);
@@ -554,7 +605,7 @@ function renderFind(){
     <div class="row"><h3 style="font-size:18px;color:var(--navy)">AI 推薦 <span class="sub">共 ${list.length} 隻・依合拍度排序</span></h3><span class="sp"></span>
       ${M.out.length?`<a href="#" data-act="whyOut" class="sub" style="font-weight:800">為什麼有 ${M.out.length} 隻沒出現？</a>`:''}
       ${pages>1?`<button class="btn sm ghost" data-act="page" data-v="-1" ${S.page?'':'disabled'}>‹</button><span class="sub">${S.page+1}/${pages}</span><button class="btn sm ghost" data-act="page" data-v="1" ${S.page<pages-1?'':'disabled'}>›</button>`:''}</div>
-    ${list.length?`<div class="pets">${shown.map((p,i)=>{const st=applyState(p),f=fit(p);return `<div class="pet">${isLong(p)?'<span class="tag">等了很久</span>':''}${S.page===0&&i===0?'<span class="rk1">最推薦</span>':''}<div class="pic">${petSVG(p,90)}</div><div class="bd">
+    ${list.length?`<div class="pets">${shown.map((p,i)=>{const st=applyState(p),f=fit(p);return `<div class="pet">${isLong(p)?'<span class="tag">等了很久</span>':''}${S.page===0&&i===0?'<span class="rk1">最推薦</span>':''}<div class="pic">${PHOTO[p.id]?`<img class="bgph" src="${PHOTO[p.id]}" alt="" aria-hidden="true">`:''}${petSVG(p,90)}</div><div class="bd">
       <div class="nm"><b>${p.name}</b><span>${p.sp}・${p.age}・${p.city}</span></div>
       <div class="fit"><b>${f}%</b><div class="fb"><div style="width:${f}%"></div></div></div>
       <div class="why">✦ ${why(m,p.f)}</div>
@@ -778,7 +829,7 @@ const A={
   calc,commit:v=>{S.commit[v]=!S.commit[v];render();},
   sign:()=>{const n=$('#sign').value.trim();if(n.length<2){toast('姓名至少 2 個字',true);return;}S.signed=n;S.open=null;render();toast('✔ 簽好了！現在可以申請認養');},
   unsign:()=>confirm_('取消簽署？','取消後就不能申請，要重新簽。','取消簽署',()=>{S.signed='';S.open='commit';render();},true),
-  bonus:v=>{if(v==='quiz'){quizModal();return;}S.bonus[v]=!S.bonus[v];render();if(S.bonus[v])toast(`+${BONUS.find(b=>b[0]===v)[2]} 分`);},
+  bonus:v=>{if(v==='quiz'){quizModal();return;}if(v==='health'&&!S.bonus.health){healthModal();return;}S.bonus[v]=!S.bonus[v];render();if(S.bonus[v])toast(`+${BONUS.find(b=>b[0]===v)[2]} 分`);},
   quiz:(v,e)=>{S.quiz[e.dataset.k]=+v;render();quizModal();},quizReset:()=>{S.quiz={};render();quizModal();},
   want:(v,e)=>{S.want[e.dataset.k]=v;if(e.dataset.k==='sp')delete S.cond.sp;if(e.dataset.k==='trait')delete S.cond.trait;S.page=0;S.findTouched=true;render();},
   life:(v,e)=>{S.life[e.dataset.k]=v;S.page=0;S.findTouched=true;render();},
@@ -795,13 +846,14 @@ const A={
   report:()=>{const D=S.draft;D.text=$('#rt').value.trim();const r={...D,r:{...classify(D),src:'kw',pending:true}};S.reports.push(r);S.draft={eat:'正常',mood:'正常',behav:'沒問題',text:'',photos:[]};render();aiRisk(r);},
   helpme:v=>{const M={b:'推薦〈新家適應〉〈減少抓咬〉課程，也可以預約訓練師諮詢（示範）。',m:'可動用寵物儲蓄險預備金，並提供醫療補助資訊（示範）。',l:'已媒合 2 位臨時寄養家庭，收容所會聯繫你（示範）。',g:'收容所會先聯繫你，一起找其他方法；真的不行再協助重新媒合（示範）。'};
     const f=()=>{S.helpMsg=M[v];render();};v==='g'?confirm_('真的養不了嗎？','我們會先聯繫你，看看臨時寄養、課程或補助能不能幫上忙。<b>請不要自行棄養。</b>','請收容所協助',f,true):f();},
+  hcSample:()=>healthScan(null),hcOk:()=>{S.bonus.health=true;closeModal();render();toast('✔ 健檢紀錄已確認 +15 分');},hcRetry:()=>healthModal(),
   ask:v=>ask(v),askIn:()=>ask(),kbToggle:()=>{S.kbOpen=!S.kbOpen;renderKB();if(S.kbOpen)setTimeout(()=>$('#kbIn')?.focus(),50);},
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;if(el.tagName==='A')e.preventDefault();A[el.dataset.act]?.(el.dataset.v,el);});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sign')$('#signBtn').disabled=t.value.trim().length<2;if(t.id==='rt'){S.draft.text=t.value;$('#rc').textContent=`${t.value.length}/120`;}if(t.classList.contains('err'))t.classList.remove('err');});
 document.addEventListener('keydown',e=>{const id=e.target.id;if(e.key==='Enter'){if(id==='q')search();if(id==='kbIn')ask();if(id==='budget')calc();if(id==='sign'&&!$('#signBtn').disabled)A.sign();}
   if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if(S.kbOpen){S.kbOpen=false;renderKB();}}});
-document.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('repPh')){if(t.files.length)addPhotos(t.files);t.value='';return;}if(t.id!=='imgFile')return;const f=t.files[0];if(!f)return;
+document.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('repPh')){if(t.files.length)addPhotos(t.files);t.value='';return;}if(t.id==='hcFile'){const f=t.files[0];if(f)healthScan(URL.createObjectURL(f));return;}if(t.id!=='imgFile')return;const f=t.files[0];if(!f)return;
   if(!f.type.startsWith('image/')){toast('請選擇圖片檔',true);return;}if(f.size>10485760){toast('照片請在 10 MB 以內',true);return;}
   const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=20;const x=c.getContext('2d');x.drawImage(im,0,0,20,20);const d=x.getImageData(5,5,10,10).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}const n=d.length/4;r/=n;g/=n;b/=n;
     let best='白',bd=1e9;Object.entries(COLORS).forEach(([k,h])=>{if(k==='三花'||k==='黑白')return;const v=parseInt(h.slice(1),16),dd=(r-(v>>16))**2+(g-((v>>8)&255))**2+(b-(v&255))**2;if(dd<bd){bd=dd;best=k;}});setColor(best);};
